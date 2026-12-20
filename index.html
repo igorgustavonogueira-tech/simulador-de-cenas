@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -17,7 +17,6 @@
       overscroll-behavior: none;
     }
 
-
     .stage-floor {
       background:
         repeating-linear-gradient(
@@ -30,13 +29,11 @@
         linear-gradient(180deg, #1b1d26 0%, #242126 55%, #2b2420 100%);
     }
 
-
     .backstage-pattern {
       background-color: #111622;
       background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
       background-size: 16px 16px;
     }
-
 
     .token-transition {
       transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
@@ -50,9 +47,7 @@
       transition: background 0.6s ease, opacity 0.6s ease;
     }
 
-
     .draw-cursor { cursor: crosshair !important; }
-
 
     .light-warm {
       background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(251, 191, 36, 0.20) 0%, rgba(15, 23, 42, 0.05) 70%);
@@ -76,7 +71,6 @@
       background: rgba(2, 6, 23, 0.86);
     }
 
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
@@ -84,7 +78,6 @@
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none">
-
 
   <!-- Barra Superior -->
   <header class="h-14 shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 z-30">
@@ -106,12 +99,10 @@
       </div>
     </div>
 
-
     <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
       <button id="undoBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 transition" title="Desfazer (Ctrl+Z)" disabled>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9m-6-10l4-4m-4 4l4 4"/></svg>
       </button>
-
 
       <button id="toggleDrawModeBtn" class="edit-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs flex items-center gap-1.5 transition" title="Desenhar trajeto">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -120,7 +111,6 @@
         <span class="hidden md:inline">Trajeto</span>
       </button>
 
-
       <button id="animatePathsBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-medium text-xs flex items-center gap-1.5 transition" title="Animar trajetos da cena">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
@@ -128,13 +118,11 @@
         <span class="hidden lg:inline">Animar</span>
       </button>
 
-
       <button id="playToggleBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-lg shadow-amber-500/10" title="Reproduzir sequência de cenas">
         <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
         <span class="hidden sm:inline" id="playBtnText">Reproduzir</span>
       </button>
-
 
       <!-- Compartilhar (1 clique) -->
       <button id="shareBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow-lg shadow-indigo-500/20" title="Gerar link compartilhável com atualização automática">
@@ -142,34 +130,29 @@
         <span class="hidden sm:inline">Compartilhar</span>
       </button>
 
-
       <div class="hidden xl:flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg p-0.5">
         <button id="toggleZonesBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Zonas</button>
         <button id="toggleGridBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Grade</button>
         <button id="togglePathsBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Trajetos</button>
+        <button id="toggleGhostBtn" class="px-2 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition" title="Mostrar posições da cena anterior">Fantasma</button>
       </div>
-
 
       <button id="scriptBtn" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Roteiro Técnico para imprimir/PDF">
         <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span class="hidden 2xl:inline">Roteiro</span>
       </button>
 
-
       <button id="newBlankBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-medium flex items-center gap-1 transition" title="Começar projeto em branco">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </button>
-
 
       <button id="exportImgBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Exportar imagem (PNG)">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       </button>
 
-
       <button id="exportJsonBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Salvar backup (JSON)">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
       </button>
-
 
       <label class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition cursor-pointer" title="Abrir backup (JSON)">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -177,7 +160,6 @@
       </label>
     </div>
   </header>
-
 
   <!-- Banner Modo Somente Leitura -->
   <div id="readOnlyBanner" class="hidden shrink-0 bg-indigo-950/90 border-b border-indigo-500/40 px-3 py-1.5 flex items-center justify-between gap-2 text-xs z-20">
@@ -187,7 +169,6 @@
     </span>
     <button id="exitReadOnlyBtn" class="px-2.5 py-1 rounded-md bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400/40 text-indigo-100 font-semibold shrink-0 transition">Editar</button>
   </div>
-
 
   <!-- Barra Contextual do Modo Desenho -->
   <div id="drawToolbar" class="hidden shrink-0 bg-emerald-950/90 border-b border-emerald-500/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
@@ -210,10 +191,8 @@
     </div>
   </div>
 
-
   <!-- Conteúdo Principal -->
   <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-
 
     <!-- Painel Esquerdo -->
     <aside class="w-full lg:w-76 xl:w-80 shrink-0 bg-slate-900/80 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col max-h-[32vh] lg:max-h-none overflow-hidden">
@@ -223,7 +202,6 @@
         <button id="tabBackstageBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Bastidores</button>
       </div>
 
-
       <!-- Aba Cenas -->
       <div id="tabScenesContent" class="flex-1 flex flex-col min-h-0 p-3 gap-2.5 overflow-y-auto">
         <div class="edit-only flex items-center gap-1.5">
@@ -231,9 +209,7 @@
           <button id="dupSceneBtn" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition">Duplicar</button>
         </div>
 
-
         <div id="scenesList" class="flex flex-col gap-1.5"></div>
-
 
         <div class="mt-auto pt-2.5 border-t border-slate-800 flex flex-col gap-2">
           <div class="grid grid-cols-3 gap-1.5">
@@ -246,7 +222,6 @@
               <input id="editSceneDuration" type="text" placeholder="3 min" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
             </div>
           </div>
-
 
           <div>
             <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Luz do Palco</label>
@@ -261,7 +236,6 @@
             </select>
           </div>
 
-
           <div class="grid grid-cols-2 gap-1.5">
             <div>
               <label class="block text-[10px] font-medium text-amber-300/80 mb-0.5">Deixa de Luz</label>
@@ -273,14 +247,12 @@
             </div>
           </div>
 
-
           <div>
             <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Anotação da Cena</label>
             <textarea id="sceneDescInput" rows="2" placeholder="Ex: Luz baixa, música entra pela coxia esquerda..." class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
           </div>
         </div>
       </div>
-
 
       <!-- Aba Elenco & Objetos -->
       <div id="tabCastContent" class="hidden flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto">
@@ -296,12 +268,10 @@
           </div>
         </div>
 
-
         <div>
           <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Personagens</h3>
           <div id="charList" class="flex flex-col gap-1.5"></div>
         </div>
-
 
         <div class="edit-only pt-2 border-t border-slate-800">
           <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Objetos de Cena</h3>
@@ -311,15 +281,32 @@
             <button data-prop="sofa" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🛋</span> Sofá</button>
             <button data-prop="cama" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🛏</span> Cama</button>
             <button data-prop="porta" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>▯</span> Porta</button>
+            <button data-prop="parede" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🧱</span> Parede</button>
             <button data-prop="praticavel" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>▣</span> Praticável</button>
             <button data-prop="escada" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🪜</span> Escada</button>
             <button data-prop="arvore" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🌳</span> Árvore</button>
             <button data-prop="microfone" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🎤</span> Microfone</button>
-            <button data-prop="foco" class="add-prop-btn py-1.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs text-amber-200 flex items-center gap-1.5 transition"><span>🔦</span> Foco Luz</button>
+            <button data-prop="foco" class="add-prop-btn col-span-2 py-1.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-center gap-1.5 transition"><span>🔦</span> Foco de Luz (Colorido)</button>
+          </div>
+
+          <button id="openCustomPropModalBtn" class="mt-2 w-full py-1.5 px-2.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 flex items-center justify-center gap-1.5 transition">
+            <span>＋ Criar Objeto Personalizado</span>
+          </button>
+        </div>
+
+        <!-- Fitas no Chão (Spikes) -->
+        <div class="edit-only pt-2 border-t border-slate-800">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Fitas no Chão (Spikes)</h3>
+          <p class="text-[10px] text-slate-500 mb-1.5">Clique em uma cor para marcar um "X" no palco:</p>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-spike-color="#facc15" data-spike-name="Marca" class="add-spike-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition" title="Fita Amarela"><span class="text-sm font-black leading-none" style="color:#facc15">✕</span></button>
+            <button data-spike-color="#f43f5e" data-spike-name="Marca" class="add-spike-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition" title="Fita Rosa/Vermelha"><span class="text-sm font-black leading-none" style="color:#f43f5e">✕</span></button>
+            <button data-spike-color="#4ade80" data-spike-name="Marca" class="add-spike-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition" title="Fita Verde"><span class="text-sm font-black leading-none" style="color:#4ade80">✕</span></button>
+            <button data-spike-color="#38bdf8" data-spike-name="Marca" class="add-spike-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition" title="Fita Azul"><span class="text-sm font-black leading-none" style="color:#38bdf8">✕</span></button>
+            <button data-spike-color="#f8fafc" data-spike-name="Marca" class="add-spike-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center transition" title="Fita Branca"><span class="text-sm font-black leading-none" style="color:#f8fafc">✕</span></button>
           </div>
         </div>
       </div>
-
 
       <!-- Aba Backstage -->
       <div id="tabBackstageContent" class="hidden flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto">
@@ -327,7 +314,6 @@
           <h3 class="text-xs font-semibold text-cyan-300 mb-1">Bastidores</h3>
           <p class="text-[11px] text-slate-400 leading-relaxed">Posicione estações técnicas nas coxias ou no fundo do palco.</p>
         </div>
-
 
         <div class="edit-only">
           <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Adicionar Item Técnico</h3>
@@ -339,17 +325,14 @@
           </div>
         </div>
 
-
         <button id="quickDrawBackstageBtn" class="edit-only mt-auto py-2 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <span>✎ Desenhar Rota de Backstage</span>
         </button>
       </div>
     </aside>
 
-
     <!-- Área Central -->
     <main class="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden relative bg-[#090c12]">
-
 
       <div id="playbackBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur border border-amber-400/40 rounded-full px-4 py-1.5 shadow-xl flex items-center gap-2 max-w-[90%]">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
@@ -357,41 +340,43 @@
         <span id="playbackSceneDesc" class="text-xs text-slate-300 truncate hidden sm:inline"></span>
       </div>
 
-
-      <div id="cuesBar" class="w-full max-w-4xl flex items-center justify-between gap-2 mb-1 px-1 text-[11px] min-h-[20px]">
+      <div id="cuesBar" class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 mb-1 px-1 text-[11px] min-h-[24px]">
         <span id="activeSceneHeading" class="font-semibold text-slate-300 truncate"></span>
-        <div class="flex items-center gap-2 shrink-0">
+
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <!-- Cronômetro de Ensaio -->
+          <div id="rehearsalTimerBox" class="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 shrink-0">
+            <span class="text-[11px] text-amber-300" title="Cronômetro de ensaio">⏱</span>
+            <span id="timerDisplay" class="font-mono text-[11px] font-semibold w-10 text-center">00:00</span>
+            <button id="timerToggleBtn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-300 transition" title="Iniciar / Pausar">▶</button>
+            <button id="timerResetBtn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 transition" title="Zerar">↺</button>
+            <button id="timerSaveBtn" class="edit-only px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-[10px] text-amber-200 font-medium transition" title="Salvar tempo na duração desta cena">Salvar</button>
+          </div>
+
           <span id="activeLightCueBadge" class="hidden px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300"></span>
           <span id="activeSoundCueBadge" class="hidden px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300"></span>
         </div>
       </div>
 
-
       <div id="stageWrapper" class="w-full max-w-4xl flex flex-col gap-1.5 select-none">
 
-
         <div id="theaterBoard" class="relative w-full aspect-[16/10] sm:aspect-[18/10] rounded-xl border border-slate-800 backstage-pattern shadow-2xl shadow-black/80 overflow-hidden touch-none">
-
 
           <div class="pointer-events-none absolute top-1 inset-x-0 text-center text-[9px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-cyan-300/60">
             Bastidores / Backstage (Atrás da Rotunda)
           </div>
 
-
           <div class="pointer-events-none absolute left-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
             <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl] rotate-180">Coxia Esquerda</span>
           </div>
-
 
           <div class="pointer-events-none absolute right-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
             <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl]">Coxia Direita</span>
           </div>
 
-
           <div id="stageSurface" class="absolute left-[9%] right-[9%] top-[15%] bottom-[2%] stage-floor rounded-lg border-2 border-amber-500/40 overflow-hidden">
             <div id="lightingOverlay" class="pointer-events-none absolute inset-0 lighting-transition light-warm"></div>
             <div id="gridOverlay" class="pointer-events-none absolute inset-0" style="background-image: linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px); background-size: 10% 10%;"></div>
-
 
             <div id="zonesOverlay" class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
               <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Fundo<br>Esquerda</span></div>
@@ -405,31 +390,31 @@
               <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Frente<br>Direita</span></div>
             </div>
 
-
             <div class="pointer-events-none absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
           </div>
 
-
+          <!-- Camada Fantasma (Cena Anterior) -->
+          <div id="ghostLayer" class="pointer-events-none absolute inset-0 z-[9]"></div>
+          <!-- Camada de Fitas no Chão (Spikes) -->
+          <div id="spikesLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
           <svg id="pathsSvg" viewBox="0 0 180 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-15"></svg>
           <div id="backstageLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
           <div id="propsLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
           <div id="charsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
         </div>
 
-
         <div class="w-full py-1.5 rounded-b-xl bg-gradient-to-b from-slate-800/80 to-slate-950 border border-slate-800 text-center">
           <span class="text-[10px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-amber-300/80">Plateia / Público</span>
         </div>
-
 
         <div class="flex xl:hidden items-center justify-center gap-2 pt-0.5 flex-wrap">
           <button id="toggleZonesBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">Zonas</button>
           <button id="toggleGridBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">Grade</button>
           <button id="togglePathsBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-emerald-300 border border-slate-700">Trajetos</button>
+          <button id="toggleGhostBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">Fantasma</button>
         </div>
       </div>
     </main>
-
 
     <!-- Painel Direito: Inspetor -->
     <aside id="inspectorPanel" class="w-full lg:w-72 shrink-0 bg-slate-900/80 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto max-h-[28vh] lg:max-h-none">
@@ -438,19 +423,16 @@
         <span id="inspectorTypeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Nenhum</span>
       </div>
 
-
       <div id="inspectorEmpty" class="flex-1 flex flex-col items-center justify-center text-center py-6 px-2 text-slate-500">
         <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
-        <p class="text-xs">Clique em um <strong class="text-slate-400">personagem</strong>, <strong class="text-slate-400">objeto</strong> ou item de <strong class="text-slate-400">backstage</strong> para ver ou editar.</p>
+        <p class="text-xs">Clique em um <strong class="text-slate-400">personagem</strong>, <strong class="text-slate-400">objeto</strong>, <strong class="text-slate-400">fita</strong> ou item de <strong class="text-slate-400">backstage</strong> para ver ou editar.</p>
       </div>
-
 
       <div id="charInspector" class="hidden flex flex-col gap-3">
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Nome do Personagem</label>
           <input id="editCharName" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
         </div>
-
 
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -463,12 +445,10 @@
           </div>
         </div>
 
-
         <label class="flex items-center justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800 cursor-pointer">
           <span class="text-xs text-slate-300">Em cena nesta cena</span>
           <input id="editCharVisible" type="checkbox" class="accent-amber-400 w-4 h-4" />
         </label>
-
 
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -484,24 +464,20 @@
           </div>
         </div>
 
-
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Nota / Ação nesta Cena</label>
           <textarea id="editCharNote" rows="3" placeholder="Ex: Entra pela coxia esquerda..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
         </div>
 
-
         <button id="drawForSelectedBtn" class="edit-only py-1.5 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">✎ Desenhar Trajeto Deste</button>
         <button id="deleteCharBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Personagem</button>
       </div>
-
 
       <div id="propInspector" class="hidden flex flex-col gap-3">
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Rótulo do Objeto</label>
           <input id="editPropLabel" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
         </div>
-
 
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -511,7 +487,6 @@
           <input id="editPropAngle" type="range" min="0" max="359" value="0" class="w-full accent-amber-400" />
         </div>
 
-
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-[11px] text-slate-400">Tamanho</label>
@@ -520,11 +495,78 @@
           <input id="editPropScale" type="range" min="50" max="200" step="5" value="100" class="w-full accent-amber-400" />
         </div>
 
+        <!-- Controles extras para Objetos Personalizados e Paredes -->
+        <div id="propCustomControls" class="hidden flex flex-col gap-2.5 pt-2 border-t border-slate-800">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Cor</label>
+              <input id="editPropCustomColor" type="color" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+            </div>
+            <div id="editPropShapeWrap">
+              <label class="block text-[11px] text-slate-400 mb-1">Forma</label>
+              <select id="editPropCustomShape" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 px-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                <option value="rect">Retângulo</option>
+                <option value="circle">Círculo</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-slate-400">Largura</label>
+              <span id="editPropCustomWLabel" class="text-[11px] font-semibold text-amber-300">80px</span>
+            </div>
+            <input id="editPropCustomW" type="range" min="20" max="320" step="4" value="80" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-slate-400">Altura / Espessura</label>
+              <span id="editPropCustomHLabel" class="text-[11px] font-semibold text-amber-300">50px</span>
+            </div>
+            <input id="editPropCustomH" type="range" min="8" max="220" step="2" value="50" class="w-full accent-amber-400" />
+          </div>
+        </div>
+
+        <!-- Controles extras para Foco de Luz Colorido -->
+        <div id="propSpotControls" class="hidden flex flex-col gap-2.5 pt-2 border-t border-slate-800">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cor da Gelatina (Luz)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="editSpotColor" type="color" value="#fbbf24" class="w-9 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5 shrink-0" />
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-gel="#fbbf24" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#fbbf24" title="Âmbar"></button>
+                <button data-gel="#38bdf8" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#38bdf8" title="Azul"></button>
+                <button data-gel="#f43f5e" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#f43f5e" title="Vermelho"></button>
+                <button data-gel="#e879f9" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#e879f9" title="Magenta"></button>
+                <button data-gel="#4ade80" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#4ade80" title="Verde"></button>
+                <button data-gel="#f8fafc" class="gel-preset-btn edit-only w-5 h-5 rounded-full border border-white/30" style="background:#f8fafc" title="Branco"></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-slate-400">Intensidade do Feixe</label>
+              <span id="editSpotOpacityLabel" class="text-[11px] font-semibold text-amber-300">45%</span>
+            </div>
+            <input id="editSpotOpacity" type="range" min="15" max="95" step="5" value="45" class="w-full accent-amber-400" />
+          </div>
+        </div>
 
         <button id="drawForPropBtn" class="edit-only py-1.5 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">✎ Desenhar Trajeto do Objeto</button>
         <button id="deletePropBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Objeto</button>
       </div>
 
+      <!-- Inspetor de Fita no Chão (Spike) -->
+      <div id="spikeInspector" class="hidden flex flex-col gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Rótulo da Marcação</label>
+          <input id="editSpikeLabel" type="text" placeholder="Ex: Mesa, Entrada..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Cor da Fita</label>
+          <input id="editSpikeColor" type="color" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+        </div>
+        <button id="deleteSpikeBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Fita</button>
+      </div>
 
       <div id="bsInspector" class="hidden flex flex-col gap-3">
         <div>
@@ -540,6 +582,52 @@
     </aside>
   </div>
 
+  <!-- Modal Criador de Objeto Personalizado -->
+  <div id="customPropModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-100">Criar Objeto Personalizado</h3>
+        <button id="closeCustomPropModalBtn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3 text-xs">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nome do Objeto</label>
+          <input id="customPropName" type="text" placeholder="Ex: Piano, Tapete, Balcão..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Forma</label>
+            <select id="customPropShape" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 px-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-400">
+              <option value="rect">Retângulo</option>
+              <option value="circle">Círculo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cor</label>
+            <input id="customPropColor" type="color" value="#6366f1" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">Largura</label>
+            <span id="customPropWLabel" class="text-[11px] font-semibold text-indigo-300">90px</span>
+          </div>
+          <input id="customPropW" type="range" min="20" max="280" step="4" value="90" class="w-full accent-indigo-400" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">Altura</label>
+            <span id="customPropHLabel" class="text-[11px] font-semibold text-indigo-300">54px</span>
+          </div>
+          <input id="customPropH" type="range" min="10" max="200" step="2" value="54" class="w-full accent-indigo-400" />
+        </div>
+        <div class="h-24 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden p-2">
+          <div id="customPropPreview" class="border border-white/25 flex items-center justify-center text-[10px] font-semibold text-white/95 shadow-lg rounded-md" style="width:90px;height:54px;background:#6366f1">Objeto</div>
+        </div>
+        <button id="confirmCustomPropBtn" class="w-full py-2 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition">Adicionar ao Palco</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Compartilhar Simplificado (1 clique) -->
   <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
@@ -549,12 +637,10 @@
         <button id="closeShareModalBtn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
       </div>
 
-
       <div class="p-4 flex flex-col gap-3.5 text-xs">
         <p class="text-slate-300 leading-relaxed">
           Gere um único link para enviar ao elenco e equipe. Tudo o que você mudar depois aparecerá automaticamente para quem abrir esse link.
         </p>
-
 
         <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
           <div>
@@ -564,12 +650,10 @@
           <input id="shareReadOnlyCheck" type="checkbox" checked class="accent-indigo-400 w-4 h-4 shrink-0" />
         </label>
 
-
         <!-- Botão inicial (antes de gerar link online) -->
         <button id="generateShareLinkBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
           <span>🔗 Gerar e Copiar Link</span>
         </button>
-
 
         <!-- Caixa com link pronto -->
         <div id="readyLinkBox" class="hidden flex flex-col gap-2">
@@ -580,7 +664,6 @@
           <p id="shareStatusMsg" class="text-[11px] text-emerald-300"></p>
         </div>
 
-
         <!-- Aviso discreto apenas se o usuário abriu direto do computador (file://) -->
         <div id="fileProtocolWarning" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
           <strong>Dica:</strong> Este arquivo está aberto direto do seu computador. Para que o link funcione no celular de outras pessoas, coloque este arquivo HTML online primeiro (ex.: arrastando para <strong>tiiny.host</strong> ou <strong>app.netlify.com/drop</strong>).
@@ -589,16 +672,13 @@
     </div>
   </div>
 
-
   <!-- Toast -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-slate-100 text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
-
 
   <script>
     const STORAGE_KEY = 'simulador_palco_teatro_v2';
     const CLOUD_API = 'https://jsonblob.com/api/jsonBlob';
     const CLIENT_ID = `cli_${Math.random().toString(36).slice(2, 10)}`;
-
 
     const PROP_TEMPLATES = {
       mesa: { label: 'Mesa', w: 86, h: 46, color: '#6b4f3a' },
@@ -606,13 +686,14 @@
       sofa: { label: 'Sofá', w: 108, h: 42, color: '#4f5d75' },
       cama: { label: 'Cama', w: 96, h: 58, color: '#584b6b' },
       porta: { label: 'Porta', w: 68, h: 16, color: '#9a6b44' },
+      parede: { label: 'Parede', w: 140, h: 12, color: '#94a3b8', isWall: true },
       praticavel: { label: 'Praticável', w: 120, h: 70, color: '#334155' },
       escada: { label: 'Escada', w: 46, h: 72, color: '#64748b' },
       arvore: { label: 'Árvore', w: 52, h: 52, color: '#2d6a4f' },
       microfone: { label: 'Microfone', w: 30, h: 30, color: '#475569' },
-      foco: { label: 'Foco Luz', w: 110, h: 110, color: '#fbbf24', isSpot: true }
+      foco: { label: 'Foco Luz', w: 110, h: 110, color: '#fbbf24', isSpot: true },
+      custom: { label: 'Objeto', w: 90, h: 54, color: '#6366f1', isCustom: true }
     };
-
 
     const BACKSTAGE_TEMPLATES = {
       contrarregra: { label: 'Contrarregra', icon: '🧰', color: '#0e7490' },
@@ -620,7 +701,6 @@
       equipamento: { label: 'Som/Luz', icon: '🎛', color: '#1d4ed8' },
       equipe: { label: 'Equipe Téc.', icon: '🎧', color: '#047857' }
     };
-
 
     const LIGHT_LABELS = {
       warm: 'Âmbar Teatral',
@@ -632,11 +712,18 @@
       blackout: 'Blackout'
     };
 
+    function hexToRgba(hex, alpha = 1) {
+      const clean = (hex || '#fbbf24').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      if (Number.isNaN(num)) return `rgba(251,191,36,${alpha})`;
+      const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
 
     function uid(prefix = 'id') {
       return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
     }
-
 
     function getBlankState() {
       return {
@@ -644,6 +731,7 @@
         showZones: true,
         showGrid: true,
         showPaths: true,
+        showGhost: false,
         currentSceneIndex: 0,
         characters: [],
         scenes: [
@@ -657,6 +745,7 @@
             description: '',
             positions: {},
             props: [],
+            spikes: [],
             backstage: [],
             paths: {}
           }
@@ -664,19 +753,18 @@
       };
     }
 
-
     function getDefaultState() {
       const c1 = uid('char');
       const c2 = uid('char');
       const p1 = uid('prop');
       const b1 = uid('bs');
 
-
       return {
         projectTitle: 'Meu Espetáculo',
         showZones: true,
         showGrid: true,
         showPaths: true,
+        showGhost: false,
         currentSceneIndex: 0,
         characters: [
           { id: c1, name: 'Ana', initials: 'AN', color: '#f59e0b' },
@@ -698,6 +786,7 @@
             props: [
               { id: p1, type: 'mesa', label: 'Mesa', x: 50, y: 52, angle: 0, scale: 1 }
             ],
+            spikes: [],
             backstage: [
               { id: b1, type: 'contrarregra', label: 'Contrarregra', x: 5, y: 50, note: 'Deixar carta pronta.' }
             ],
@@ -713,13 +802,13 @@
       };
     }
 
-
     function normalizeState(raw) {
       const s = raw && typeof raw === 'object' ? raw : getDefaultState();
       if (!s.projectTitle) s.projectTitle = 'Meu Espetáculo';
       if (typeof s.showZones !== 'boolean') s.showZones = true;
       if (typeof s.showGrid !== 'boolean') s.showGrid = true;
       if (typeof s.showPaths !== 'boolean') s.showPaths = true;
+      if (typeof s.showGhost !== 'boolean') s.showGhost = false;
       if (!Array.isArray(s.characters)) s.characters = [];
       if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = getBlankState().scenes;
       s.scenes.forEach((sc, i) => {
@@ -731,6 +820,7 @@
         if (sc.soundCue == null) sc.soundCue = '';
         if (!sc.positions) sc.positions = {};
         if (!Array.isArray(sc.props)) sc.props = [];
+        if (!Array.isArray(sc.spikes)) sc.spikes = [];
         if (!Array.isArray(sc.backstage)) sc.backstage = [];
         if (!sc.paths) sc.paths = {};
         sc.props.forEach(p => { if (!p.scale) p.scale = 1; });
@@ -744,7 +834,6 @@
       return s;
     }
 
-
     let state = loadLocalState();
     let undoStack = [];
     let selected = null;
@@ -756,13 +845,16 @@
     let playTimer = null;
     let readOnlyMode = false;
 
+    // Cronômetro de Ensaio
+    let timerRunning = false;
+    let timerElapsedSec = 0;
+    let timerInterval = null;
 
     // Sincronização Automática na Nuvem (Zero configuração)
     let cloudId = null;
     let lastCloudTimestamp = 0;
     let cloudPushTimer = null;
     let cloudPollTimer = null;
-
 
     function loadLocalState() {
       try {
@@ -772,14 +864,12 @@
       return getDefaultState();
     }
 
-
     function pushUndo() {
       if (readOnlyMode) return;
       undoStack.push(JSON.stringify(state));
       if (undoStack.length > 30) undoStack.shift();
       document.getElementById('undoBtn').disabled = undoStack.length === 0;
     }
-
 
     function performUndo() {
       if (!undoStack.length || readOnlyMode) return;
@@ -789,7 +879,6 @@
       renderAll();
       showToast('Ação desfeita.');
     }
-
 
     function saveState(opts = {}) {
       try {
@@ -802,13 +891,11 @@
         }, 1200);
       } catch (e) {}
 
-
       if (cloudId && !opts.fromRemote && !readOnlyMode) {
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(pushToCloud, 700);
       }
     }
-
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -818,7 +905,6 @@
       showToast._timer = setTimeout(() => t.classList.add('opacity-0'), 2500);
     }
 
-
     function getCurrentScene() {
       if (!state.scenes.length) {
         state.scenes.push(getBlankState().scenes[0]);
@@ -826,7 +912,6 @@
       }
       return state.scenes[state.currentSceneIndex];
     }
-
 
     function stopPlayback() {
       if (!isPlaying) return;
@@ -838,18 +923,59 @@
       document.getElementById('playbackBanner').classList.add('hidden');
     }
 
+    // ==================== CRONÔMETRO DE ENSAIO ====================
+    function formatTimer(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTimer(timerElapsedSec);
+      document.getElementById('timerToggleBtn').textContent = timerRunning ? '⏸' : '▶';
+    }
+
+    document.getElementById('timerToggleBtn').addEventListener('click', () => {
+      if (timerRunning) {
+        timerRunning = false;
+        clearInterval(timerInterval);
+      } else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          timerElapsedSec++;
+          updateTimerUI();
+        }, 1000);
+      }
+      updateTimerUI();
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      timerElapsedSec = 0;
+      updateTimerUI();
+    });
+
+    document.getElementById('timerSaveBtn').addEventListener('click', () => {
+      if (readOnlyMode) return;
+      if (timerElapsedSec === 0) return showToast('Inicie o cronômetro antes de salvar o tempo.');
+      pushUndo();
+      const formatted = formatTimer(timerElapsedSec);
+      getCurrentScene().duration = formatted;
+      saveState();
+      renderAll();
+      showToast(`Tempo (${formatted}) salvo na cena!`);
+    });
 
     // ==================== SINCRONIZAÇÃO AUTOMÁTICA POR LINK ====================
     function getBaseUrl() {
       return window.location.href.split('#')[0].split('?')[0];
     }
 
-
     function buildShareUrl() {
       const ro = document.getElementById('shareReadOnlyCheck').checked;
       return `${getBaseUrl()}#id=${encodeURIComponent(cloudId)}${ro ? '&ver=1' : ''}`;
     }
-
 
     function markOnlineActive() {
       document.getElementById('liveBadge').classList.remove('hidden');
@@ -857,7 +983,6 @@
       document.getElementById('saveStatus').textContent = 'Sincronizado no link';
       startCloudPolling();
     }
-
 
     async function createCloudRoom() {
       const payload = { state, updatedBy: CLIENT_ID, updatedAt: Date.now() };
@@ -881,7 +1006,6 @@
       return id;
     }
 
-
     async function pushToCloud() {
       if (!cloudId || readOnlyMode) return;
       const now = Date.now();
@@ -900,10 +1024,8 @@
       }
     }
 
-
     async function fetchFromCloud(isInitial = false) {
       if (!cloudId) return;
-      // Evita sobrescrever enquanto o usuário digita ou arrasta algo
       if (!isInitial && (dragging || isDrawing || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName))) {
         return;
       }
@@ -915,7 +1037,6 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.state) return;
-
 
         if (isInitial || (data.updatedAt > lastCloudTimestamp && data.updatedBy !== CLIENT_ID)) {
           lastCloudTimestamp = data.updatedAt || Date.now();
@@ -931,7 +1052,6 @@
       } catch (e) {}
     }
 
-
     function startCloudPolling() {
       clearInterval(cloudPollTimer);
       cloudPollTimer = setInterval(() => {
@@ -939,8 +1059,6 @@
       }, 5000);
     }
 
-
-    // Fallback compactado na URL (caso esteja sem internet na hora de gerar)
     function bytesToBase64Url(bytes) {
       let binary = '';
       for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -976,7 +1094,6 @@
       return normalizeState(JSON.parse(new TextDecoder().decode(base64UrlToBytes(raw))));
     }
 
-
     function setReadOnlyMode(enabled) {
       readOnlyMode = enabled;
       document.getElementById('readOnlyBanner').classList.toggle('hidden', !readOnlyMode);
@@ -985,7 +1102,11 @@
         'projectTitleInput', 'editSceneName', 'editSceneDuration', 'editSceneLightPreset',
         'editSceneLightCue', 'editSceneSoundCue', 'sceneDescInput',
         'editCharName', 'editCharInitials', 'editCharColor', 'editCharVisible', 'editCharAngle', 'editCharNote',
-        'editPropLabel', 'editPropAngle', 'editPropScale', 'editBsLabel', 'editBsNote'
+        'editPropLabel', 'editPropAngle', 'editPropScale',
+        'editPropCustomColor', 'editPropCustomShape', 'editPropCustomW', 'editPropCustomH',
+        'editSpotColor', 'editSpotOpacity',
+        'editSpikeLabel', 'editSpikeColor',
+        'editBsLabel', 'editBsNote'
       ];
       inputs.forEach(id => {
         const el = document.getElementById(id);
@@ -994,20 +1115,16 @@
       if (readOnlyMode) setDrawMode(false);
     }
 
-
     async function initFromUrl() {
       const hashStr = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
       const params = new URLSearchParams(hashStr || window.location.search);
-
 
       if (params.get('ver') === '1' || params.get('view') === '1') {
         setReadOnlyMode(true);
       }
 
-
       const id = params.get('id');
       const snap = params.get('p');
-
 
       if (id) {
         cloudId = id;
@@ -1023,7 +1140,6 @@
       }
     }
 
-
     // ==================== MODAL COMPARTILHAR ====================
     function updateShareModalUI() {
       document.getElementById('fileProtocolWarning').classList.toggle('hidden', window.location.protocol !== 'file:');
@@ -1038,7 +1154,6 @@
       }
     }
 
-
     document.getElementById('shareBtn').addEventListener('click', () => {
       document.getElementById('shareModal').classList.remove('hidden');
       updateShareModalUI();
@@ -1049,7 +1164,6 @@
     document.getElementById('shareReadOnlyCheck').addEventListener('change', () => {
       if (cloudId) document.getElementById('shareLinkInput').value = buildShareUrl();
     });
-
 
     document.getElementById('generateShareLinkBtn').addEventListener('click', async () => {
       const btn = document.getElementById('generateShareLinkBtn');
@@ -1062,7 +1176,6 @@
         await navigator.clipboard.writeText(url).catch(() => {});
         showToast('Link gerado e copiado!');
       } catch (e) {
-        // Fallback offline se a rede bloquear a API
         const fallbackUrl = await encodeFallbackUrl();
         document.getElementById('generateShareLinkBtn').classList.add('hidden');
         document.getElementById('readyLinkBox').classList.remove('hidden');
@@ -1076,7 +1189,6 @@
       }
     });
 
-
     document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
       const val = document.getElementById('shareLinkInput').value;
       if (!val) return;
@@ -1084,13 +1196,58 @@
       showToast('Link copiado!');
     });
 
-
     document.getElementById('exitReadOnlyBtn').addEventListener('click', () => {
       setReadOnlyMode(false);
       renderAll();
       showToast('Modo de edição ativado.');
     });
 
+    // ==================== MODAL OBJETO PERSONALIZADO ====================
+    function updateCustomPropPreview() {
+      const name = document.getElementById('customPropName').value.trim() || 'Objeto';
+      const shape = document.getElementById('customPropShape').value;
+      const color = document.getElementById('customPropColor').value;
+      const w = Number(document.getElementById('customPropW').value);
+      const h = Number(document.getElementById('customPropH').value);
+      document.getElementById('customPropWLabel').textContent = `${w}px`;
+      document.getElementById('customPropHLabel').textContent = `${h}px`;
+      const prev = document.getElementById('customPropPreview');
+      const maxPrevW = 240, maxPrevH = 76;
+      const ratio = Math.min(1, maxPrevW / w, maxPrevH / h);
+      prev.style.width = `${Math.round(w * ratio)}px`;
+      prev.style.height = `${Math.round(h * ratio)}px`;
+      prev.style.backgroundColor = color;
+      prev.classList.toggle('rounded-full', shape === 'circle');
+      prev.classList.toggle('rounded-md', shape !== 'circle');
+      prev.textContent = name;
+    }
+
+    document.getElementById('openCustomPropModalBtn').addEventListener('click', () => {
+      document.getElementById('customPropModal').classList.remove('hidden');
+      updateCustomPropPreview();
+      document.getElementById('customPropName').focus();
+    });
+    document.getElementById('closeCustomPropModalBtn').addEventListener('click', () => {
+      document.getElementById('customPropModal').classList.add('hidden');
+    });
+    ['customPropName', 'customPropShape', 'customPropColor', 'customPropW', 'customPropH'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCustomPropPreview);
+    });
+    document.getElementById('confirmCustomPropBtn').addEventListener('click', () => {
+      pushUndo();
+      const label = document.getElementById('customPropName').value.trim() || 'Objeto';
+      const shape = document.getElementById('customPropShape').value;
+      const customColor = document.getElementById('customPropColor').value;
+      const customW = Number(document.getElementById('customPropW').value);
+      const customH = Number(document.getElementById('customPropH').value);
+      const prop = { id: uid('prop'), type: 'custom', label, x: 50, y: 50, angle: 0, scale: 1, shape, customColor, customW, customH };
+      getCurrentScene().props.push(prop);
+      selected = { type: 'prop', id: prop.id };
+      document.getElementById('customPropName').value = '';
+      document.getElementById('customPropModal').classList.add('hidden');
+      saveState(); renderAll();
+      showToast(`Objeto "${label}" adicionado!`);
+    });
 
     // ==================== TABS ====================
     const tabs = {
@@ -1113,27 +1270,26 @@
     tabs.cast.btn.addEventListener('click', () => switchTab('cast'));
     tabs.backstage.btn.addEventListener('click', () => switchTab('backstage'));
 
-
     // ==================== RENDERIZAÇÃO ====================
     function renderAll() {
       const scene = getCurrentScene();
       document.getElementById('projectTitleInput').value = state.projectTitle || 'Meu Espetáculo';
       document.title = `${state.projectTitle || 'Simulador de Palco'} — Marcação Cênica`;
 
-
       document.getElementById('zonesOverlay').classList.toggle('hidden', !state.showZones);
       document.getElementById('gridOverlay').classList.toggle('hidden', !state.showGrid);
       document.getElementById('pathsSvg').classList.toggle('hidden', !state.showPaths);
 
-
       document.getElementById('toggleZonesBtn').classList.toggle('bg-slate-700', state.showZones);
       document.getElementById('toggleGridBtn').classList.toggle('bg-slate-700', state.showGrid);
       document.getElementById('togglePathsBtn').classList.toggle('bg-slate-700', state.showPaths);
-
+      document.getElementById('toggleGhostBtn').classList.toggle('bg-purple-600/80', state.showGhost);
+      document.getElementById('toggleGhostBtn').classList.toggle('text-white', state.showGhost);
+      document.getElementById('toggleGhostBtnMobile').classList.toggle('border-purple-400', state.showGhost);
+      document.getElementById('toggleGhostBtnMobile').classList.toggle('text-purple-200', state.showGhost);
 
       document.getElementById('lightingOverlay').className = `pointer-events-none absolute inset-0 lighting-transition light-${scene.lightPreset || 'warm'}`;
       document.getElementById('activeSceneHeading').textContent = `${scene.name}${scene.duration ? ` • ${scene.duration}` : ''}`;
-
 
       const lxBadge = document.getElementById('activeLightCueBadge');
       const sqBadge = document.getElementById('activeSoundCueBadge');
@@ -1142,7 +1298,6 @@
       if (scene.soundCue) { sqBadge.textContent = `🔊 ${scene.soundCue}`; sqBadge.classList.remove('hidden'); }
       else sqBadge.classList.add('hidden');
 
-
       document.getElementById('editSceneName').value = scene.name || '';
       document.getElementById('editSceneDuration').value = scene.duration || '';
       document.getElementById('editSceneLightPreset').value = scene.lightPreset || 'warm';
@@ -1150,15 +1305,53 @@
       document.getElementById('editSceneSoundCue').value = scene.soundCue || '';
       document.getElementById('sceneDescInput').value = scene.description || '';
 
-
       renderScenesList();
       renderCastList();
+      renderGhost();
       renderBoard(scene);
       renderPaths(scene);
       renderDrawTargetOptions(scene);
       renderInspector();
     }
 
+    function renderGhost() {
+      const layer = document.getElementById('ghostLayer');
+      layer.innerHTML = '';
+      if (!state.showGhost || state.currentSceneIndex <= 0) return;
+      const prevScene = state.scenes[state.currentSceneIndex - 1];
+      if (!prevScene) return;
+
+      (prevScene.props || []).forEach(p => {
+        const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
+        const scale = p.scale || 1;
+        const w = (p.customW || tpl.w) * scale;
+        const h = (p.customH || tpl.h) * scale;
+        const el = document.createElement('div');
+        el.className = `absolute border border-dashed border-purple-300/60 flex items-center justify-center text-[9px] text-purple-200/70 opacity-30 ${tpl.isSpot || p.shape === 'circle' ? 'rounded-full' : 'rounded-md'}`;
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${p.angle || 0}deg)`;
+        el.style.backgroundColor = 'rgba(168, 85, 247, 0.14)';
+        el.textContent = p.label;
+        layer.appendChild(el);
+      });
+
+      state.characters.forEach(c => {
+        const pos = prevScene.positions && prevScene.positions[c.id];
+        if (!pos || pos.visible === false) return;
+        const el = document.createElement('div');
+        el.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center opacity-35';
+        el.style.left = `${pos.x}%`;
+        el.style.top = `${pos.y}%`;
+        el.innerHTML = `
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold text-white border-2 border-dashed border-white/80" style="background:${hexToRgba(c.color, 0.45)}">${c.initials}</div>
+          <span class="mt-0.5 px-1 rounded bg-purple-950/80 text-[9px] text-purple-200 whitespace-nowrap">${c.name} (ant.)</span>
+        `;
+        layer.appendChild(el);
+      });
+    }
 
     function renderScenesList() {
       const list = document.getElementById('scenesList');
@@ -1183,14 +1376,12 @@
           ` : ''}
         `;
 
-
         item.addEventListener('click', (e) => {
           if (e.target.closest('button')) return;
           state.currentSceneIndex = idx;
           saveState({ fromRemote: true });
           renderAll();
         });
-
 
         item.querySelector('.move-up-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1202,7 +1393,6 @@
           saveState(); renderAll();
         });
 
-
         item.querySelector('.move-down-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
           if (idx === state.scenes.length - 1) return;
@@ -1213,7 +1403,6 @@
           saveState(); renderAll();
         });
 
-
         item.querySelector('.del-scene-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
           pushUndo();
@@ -1222,11 +1411,9 @@
           saveState(); renderAll();
         });
 
-
         list.appendChild(item);
       });
     }
-
 
     function renderCastList() {
       const list = document.getElementById('charList');
@@ -1263,15 +1450,33 @@
       });
     }
 
-
     function renderBoard(scene) {
+      const spikesLayer = document.getElementById('spikesLayer');
       const bsLayer = document.getElementById('backstageLayer');
       const propsLayer = document.getElementById('propsLayer');
       const charsLayer = document.getElementById('charsLayer');
+      spikesLayer.innerHTML = '';
       bsLayer.innerHTML = '';
       propsLayer.innerHTML = '';
       charsLayer.innerHTML = '';
 
+      // Fitas no Chão (Spikes)
+      (scene.spikes || []).forEach((sp) => {
+        const isSel = selected && selected.type === 'spike' && selected.id === sp.id;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`;
+        el.style.left = `${sp.x}%`;
+        el.style.top = `${sp.y}%`;
+        el.innerHTML = `
+          <div class="relative w-5 h-5 flex items-center justify-center rounded-full ${isSel ? 'ring-2 ring-amber-400 bg-slate-950/60' : ''}">
+            <span class="absolute w-4 h-1 rounded-sm rotate-45 shadow" style="background:${sp.color || '#facc15'}"></span>
+            <span class="absolute w-4 h-1 rounded-sm -rotate-45 shadow" style="background:${sp.color || '#facc15'}"></span>
+          </div>
+          ${sp.label ? `<span class="mt-0.5 px-1 rounded bg-slate-950/80 text-[9px] font-semibold text-slate-200 whitespace-nowrap">${sp.label}</span>` : ''}
+        `;
+        attachDrag(el, 'spike', sp.id);
+        spikesLayer.appendChild(el);
+      });
 
       (scene.backstage || []).forEach((b) => {
         const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
@@ -1287,30 +1492,34 @@
         bsLayer.appendChild(el);
       });
 
-
       (scene.props || []).forEach((p) => {
         const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
         const scale = p.scale || 1;
+        const w = (p.customW || tpl.w) * scale;
+        const h = (p.customH || tpl.h) * scale;
         const isSel = selected && selected.type === 'prop' && selected.id === p.id;
         const el = document.createElement('div');
         el.id = `prop_${p.id}`;
         if (tpl.isSpot) {
-          el.className = `pointer-events-auto absolute rounded-full border border-dashed border-amber-300/60 flex items-center justify-center text-[10px] font-semibold text-amber-200/90 ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-300' : ''}`;
-          el.style.background = 'radial-gradient(circle, rgba(251,191,36,0.38) 0%, rgba(251,191,36,0.06) 70%, transparent 100%)';
+          const sColor = p.spotColor || tpl.color;
+          const sOp = typeof p.spotOpacity === 'number' ? p.spotOpacity : 0.45;
+          el.className = `pointer-events-auto absolute rounded-full border border-dashed flex items-center justify-center text-[10px] font-semibold text-white/90 ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-300' : ''}`;
+          el.style.borderColor = hexToRgba(sColor, 0.75);
+          el.style.background = `radial-gradient(circle, ${hexToRgba(sColor, sOp)} 0%, ${hexToRgba(sColor, sOp * 0.16)} 70%, transparent 100%)`;
         } else {
-          el.className = `pointer-events-auto absolute rounded-md border border-white/20 flex items-center justify-center text-[10px] font-semibold text-white/90 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-400' : ''}`;
-          el.style.backgroundColor = tpl.color;
+          const shapeClass = p.shape === 'circle' ? 'rounded-full' : 'rounded-md';
+          el.className = `pointer-events-auto absolute ${shapeClass} border border-white/20 flex items-center justify-center text-[10px] font-semibold text-white/90 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-400' : ''}`;
+          el.style.backgroundColor = p.customColor || tpl.color;
         }
         el.style.left = `${p.x}%`;
         el.style.top = `${p.y}%`;
-        el.style.width = `${tpl.w * scale}px`;
-        el.style.height = `${tpl.h * scale}px`;
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${p.angle || 0}deg)`;
         el.textContent = p.label;
         attachDrag(el, 'prop', p.id);
         propsLayer.appendChild(el);
       });
-
 
       state.characters.forEach((c) => {
         if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
@@ -1336,17 +1545,14 @@
       });
     }
 
-
     function renderPaths(scene) {
       const svg = document.getElementById('pathsSvg');
       svg.innerHTML = '';
       if (!scene.paths) scene.paths = {};
 
-
       Object.entries(scene.paths).forEach(([targetId, pathData]) => {
         if (!pathData || !pathData.points || pathData.points.length < 2) return;
         if (scene.positions[targetId] && scene.positions[targetId].visible === false) return;
-
 
         const color = pathData.color || '#10b981';
         const d = pathData.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${(pt.x * 1.8).toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
@@ -1361,7 +1567,6 @@
         if (pathData.style === 'dotted') poly.setAttribute('stroke-dasharray', '0.8 2');
         svg.appendChild(poly);
 
-
         const p2 = pathData.points[pathData.points.length - 1];
         const p1 = pathData.points[pathData.points.length - 2];
         const x2 = p2.x * 1.8, y2 = p2.y, x1 = p1.x * 1.8, y1 = p1.y;
@@ -1373,7 +1578,6 @@
         svg.appendChild(arrow);
       });
     }
-
 
     function renderDrawTargetOptions(scene) {
       const sel = document.getElementById('drawTargetSelect');
@@ -1393,11 +1597,9 @@
       bsOpt.value = 'backstage_route'; bsOpt.textContent = '🛠 Rota de Backstage';
       sel.appendChild(bsOpt);
 
-
       if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
       activeDrawTarget = sel.value;
     }
-
 
     function getTargetColor(targetId) {
       const ch = state.characters.find(c => c.id === targetId);
@@ -1405,7 +1607,6 @@
       if (targetId === 'backstage_route') return '#22d3ee';
       return '#10b981';
     }
-
 
     // ==================== DRAG & DROP ====================
     function attachDrag(el, type, id) {
@@ -1417,13 +1618,11 @@
         renderCastList();
         if (readOnlyMode) return;
 
-
         pushUndo();
         dragging = { type, id, el, moved: false };
         el.classList.remove('token-transition');
         el.setPointerCapture(e.pointerId);
       });
-
 
       el.addEventListener('pointermove', (e) => {
         if (!dragging || dragging.id !== id) return;
@@ -1436,9 +1635,9 @@
         const scene = getCurrentScene();
         if (type === 'char') { scene.positions[id].x = x; scene.positions[id].y = y; }
         else if (type === 'prop') { const p = scene.props.find(i => i.id === id); if (p) { p.x = x; p.y = y; } }
+        else if (type === 'spike') { const sp = scene.spikes.find(i => i.id === id); if (sp) { sp.x = x; sp.y = y; } }
         else if (type === 'bs') { const b = scene.backstage.find(i => i.id === id); if (b) { b.x = x; b.y = y; } }
       });
-
 
       el.addEventListener('pointerup', () => {
         if (!dragging || dragging.id !== id) return;
@@ -1454,7 +1653,6 @@
         renderAll();
       });
     }
-
 
     // ==================== DESENHO DE TRAJETOS ====================
     const theaterBoard = document.getElementById('theaterBoard');
@@ -1476,7 +1674,6 @@
       renderPaths(scene);
     });
 
-
     theaterBoard.addEventListener('pointermove', (e) => {
       if (!drawMode || !isDrawing) return;
       const rect = theaterBoard.getBoundingClientRect();
@@ -1494,7 +1691,6 @@
       }
     });
 
-
     window.addEventListener('pointerup', () => {
       if (isDrawing) {
         isDrawing = false;
@@ -1503,25 +1699,23 @@
       }
     });
 
-
     // ==================== INSPETOR ====================
     function renderInspector() {
       const empty = document.getElementById('inspectorEmpty');
       const charI = document.getElementById('charInspector');
       const propI = document.getElementById('propInspector');
+      const spikeI = document.getElementById('spikeInspector');
       const bsI = document.getElementById('bsInspector');
       const badge = document.getElementById('inspectorTypeBadge');
-
 
       empty.classList.add('hidden');
       charI.classList.add('hidden');
       propI.classList.add('hidden');
+      spikeI.classList.add('hidden');
       bsI.classList.add('hidden');
-
 
       const scene = getCurrentScene();
       if (!selected) { empty.classList.remove('hidden'); badge.textContent = 'Nenhum'; return; }
-
 
       if (selected.type === 'char') {
         const c = state.characters.find(i => i.id === selected.id);
@@ -1539,14 +1733,49 @@
       } else if (selected.type === 'prop') {
         const p = scene.props.find(i => i.id === selected.id);
         if (!p) { selected = null; return renderInspector(); }
+        const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
         propI.classList.remove('hidden');
-        badge.textContent = 'Objeto';
+        badge.textContent = tpl.isSpot ? 'Foco de Luz' : (tpl.isWall ? 'Parede' : 'Objeto');
         document.getElementById('editPropLabel').value = p.label;
         document.getElementById('editPropAngle').value = p.angle || 0;
         document.getElementById('editPropAngleLabel').textContent = `${p.angle || 0}°`;
         const scPct = Math.round((p.scale || 1) * 100);
         document.getElementById('editPropScale').value = scPct;
         document.getElementById('editPropScaleLabel').textContent = `${scPct}%`;
+
+        // Controles extras (personalizado / parede)
+        const customBox = document.getElementById('propCustomControls');
+        const showCustom = p.type === 'custom' || p.type === 'parede';
+        customBox.classList.toggle('hidden', !showCustom);
+        if (showCustom) {
+          document.getElementById('editPropCustomColor').value = p.customColor || tpl.color;
+          document.getElementById('editPropShapeWrap').classList.toggle('hidden', p.type === 'parede');
+          document.getElementById('editPropCustomShape').value = p.shape || 'rect';
+          const cw = p.customW || tpl.w;
+          const ch = p.customH || tpl.h;
+          document.getElementById('editPropCustomW').value = cw;
+          document.getElementById('editPropCustomWLabel').textContent = `${cw}px`;
+          document.getElementById('editPropCustomH').value = ch;
+          document.getElementById('editPropCustomHLabel').textContent = `${ch}px`;
+        }
+
+        // Controles extras (foco de luz colorido)
+        const spotBox = document.getElementById('propSpotControls');
+        spotBox.classList.toggle('hidden', !tpl.isSpot);
+        if (tpl.isSpot) {
+          const sColor = p.spotColor || tpl.color;
+          const sOpPct = Math.round((typeof p.spotOpacity === 'number' ? p.spotOpacity : 0.45) * 100);
+          document.getElementById('editSpotColor').value = sColor;
+          document.getElementById('editSpotOpacity').value = sOpPct;
+          document.getElementById('editSpotOpacityLabel').textContent = `${sOpPct}%`;
+        }
+      } else if (selected.type === 'spike') {
+        const sp = (scene.spikes || []).find(i => i.id === selected.id);
+        if (!sp) { selected = null; return renderInspector(); }
+        spikeI.classList.remove('hidden');
+        badge.textContent = 'Fita (Spike)';
+        document.getElementById('editSpikeLabel').value = sp.label || '';
+        document.getElementById('editSpikeColor').value = sp.color || '#facc15';
       } else if (selected.type === 'bs') {
         const b = scene.backstage.find(i => i.id === selected.id);
         if (!b) { selected = null; return renderInspector(); }
@@ -1556,7 +1785,6 @@
         document.getElementById('editBsNote').value = b.note || '';
       }
     }
-
 
     // ==================== EVENTOS ====================
     document.getElementById('projectTitleInput').addEventListener('input', (e) => {
@@ -1586,7 +1814,6 @@
     document.getElementById('sceneDescInput').addEventListener('input', (e) => {
       getCurrentScene().description = e.target.value; saveState();
     });
-
 
     document.getElementById('editCharName').addEventListener('input', (e) => {
       const c = state.characters.find(i => i.id === selected?.id);
@@ -1628,7 +1855,6 @@
       pushUndo(); state.characters = state.characters.filter(c => c.id !== selected.id); selected = null; saveState(); renderAll();
     });
 
-
     document.getElementById('editPropLabel').addEventListener('input', (e) => {
       const p = getCurrentScene().props.find(i => i.id === selected?.id);
       if (p) { p.label = e.target.value; saveState(); renderBoard(getCurrentScene()); }
@@ -1641,10 +1867,72 @@
       const p = getCurrentScene().props.find(i => i.id === selected?.id);
       if (p) { const pct = Number(e.target.value); p.scale = pct / 100; document.getElementById('editPropScaleLabel').textContent = `${pct}%`; saveState(); renderBoard(getCurrentScene()); }
     });
+    document.getElementById('editPropCustomColor').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.customColor = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editPropCustomShape').addEventListener('change', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.shape = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editPropCustomW').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.customW = Number(e.target.value); document.getElementById('editPropCustomWLabel').textContent = `${p.customW}px`; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editPropCustomH').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.customH = Number(e.target.value); document.getElementById('editPropCustomHLabel').textContent = `${p.customH}px`; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editSpotColor').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.spotColor = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.querySelectorAll('.gel-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = getCurrentScene().props.find(i => i.id === selected?.id);
+        if (!p) return;
+        p.spotColor = btn.dataset.gel;
+        document.getElementById('editSpotColor').value = p.spotColor;
+        saveState(); renderBoard(getCurrentScene());
+      });
+    });
+    document.getElementById('editSpotOpacity').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) {
+        const pct = Number(e.target.value);
+        p.spotOpacity = pct / 100;
+        document.getElementById('editSpotOpacityLabel').textContent = `${pct}%`;
+        saveState(); renderBoard(getCurrentScene());
+      }
+    });
     document.getElementById('deletePropBtn').addEventListener('click', () => {
       pushUndo(); const sc = getCurrentScene(); sc.props = sc.props.filter(p => p.id !== selected?.id); selected = null; saveState(); renderAll();
     });
 
+    // Eventos Spikes
+    document.querySelectorAll('.add-spike-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndo();
+        const sc = getCurrentScene();
+        if (!sc.spikes) sc.spikes = [];
+        const sp = { id: uid('spike'), x: 50, y: 55, color: btn.dataset.spikeColor, label: '' };
+        sc.spikes.push(sp);
+        selected = { type: 'spike', id: sp.id };
+        saveState(); renderAll();
+        showToast('Fita de marcação adicionada ao palco.');
+      });
+    });
+    document.getElementById('editSpikeLabel').addEventListener('input', (e) => {
+      const sp = (getCurrentScene().spikes || []).find(i => i.id === selected?.id);
+      if (sp) { sp.label = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editSpikeColor').addEventListener('input', (e) => {
+      const sp = (getCurrentScene().spikes || []).find(i => i.id === selected?.id);
+      if (sp) { sp.color = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('deleteSpikeBtn').addEventListener('click', () => {
+      pushUndo(); const sc = getCurrentScene(); sc.spikes = (sc.spikes || []).filter(s => s.id !== selected?.id); selected = null; saveState(); renderAll();
+    });
 
     document.getElementById('editBsLabel').addEventListener('input', (e) => {
       const b = getCurrentScene().backstage.find(i => i.id === selected?.id);
@@ -1657,7 +1945,6 @@
     document.getElementById('deleteBsBtn').addEventListener('click', () => {
       pushUndo(); const sc = getCurrentScene(); sc.backstage = sc.backstage.filter(b => b.id !== selected?.id); selected = null; saveState(); renderAll();
     });
-
 
     document.getElementById('addCharBtn').addEventListener('click', () => {
       const name = document.getElementById('newCharName').value.trim();
@@ -1674,17 +1961,18 @@
       showToast(`Personagem "${name}" adicionado.`);
     });
 
-
     document.querySelectorAll('.add-prop-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         pushUndo();
         const type = btn.dataset.prop;
         const tpl = PROP_TEMPLATES[type];
-        getCurrentScene().props.push({ id: uid('prop'), type, label: tpl.label, x: 50, y: 50, angle: 0, scale: 1 });
+        const newProp = { id: uid('prop'), type, label: tpl.label, x: 50, y: 50, angle: 0, scale: 1 };
+        if (tpl.isSpot) { newProp.spotColor = tpl.color; newProp.spotOpacity = 0.45; }
+        getCurrentScene().props.push(newProp);
+        selected = { type: 'prop', id: newProp.id };
         saveState(); renderAll();
       });
     });
-
 
     document.querySelectorAll('.add-bs-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1696,15 +1984,13 @@
       });
     });
 
-
     document.getElementById('addSceneBtn').addEventListener('click', () => {
       pushUndo();
       const n = state.scenes.length + 1;
-      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', description: '', positions: {}, props: [], backstage: [], paths: {} });
+      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', description: '', positions: {}, props: [], spikes: [], backstage: [], paths: {} });
       state.currentSceneIndex = state.scenes.length - 1;
       saveState(); renderAll();
     });
-
 
     document.getElementById('dupSceneBtn').addEventListener('click', () => {
       pushUndo();
@@ -1717,7 +2003,6 @@
       showToast('Cena duplicada!');
     });
 
-
     document.getElementById('newBlankBtn').addEventListener('click', () => {
       if (!confirm('Deseja começar um novo projeto em branco? Todas as cenas, personagens e marcações atuais serão limpos.')) return;
       pushUndo();
@@ -1729,14 +2014,12 @@
       showToast('Novo projeto em branco criado!');
     });
 
-
     document.getElementById('undoBtn').addEventListener('click', performUndo);
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         e.preventDefault(); performUndo();
       }
     });
-
 
     function setDrawMode(enabled, targetId = null) {
       drawMode = enabled && !readOnlyMode;
@@ -1754,7 +2037,6 @@
     document.getElementById('drawForPropBtn').addEventListener('click', () => setDrawMode(true, selected?.id));
     document.getElementById('quickDrawBackstageBtn').addEventListener('click', () => setDrawMode(true, 'backstage_route'));
 
-
     document.getElementById('clearTargetPathBtn').addEventListener('click', () => {
       pushUndo();
       const targetId = document.getElementById('drawTargetSelect').value;
@@ -1765,7 +2047,6 @@
     document.getElementById('clearAllPathsBtn').addEventListener('click', () => {
       pushUndo(); getCurrentScene().paths = {}; saveState(); renderAll();
     });
-
 
     // Animar Trajetos
     document.getElementById('animatePathsBtn').addEventListener('click', () => {
@@ -1778,14 +2059,12 @@
       });
       if (!entries.length) return showToast('Desenhe o trajeto de um personagem ou objeto primeiro.');
 
-
       showToast('Animando trajetos...');
       const durationMs = 2400;
       entries.forEach(([targetId, pathData]) => {
         const isChar = state.characters.some(c => c.id === targetId);
         const el = document.getElementById(isChar ? `token_${targetId}` : `prop_${targetId}`);
         if (!el) return;
-
 
         const pts = pathData.points;
         const segLengths = [];
@@ -1796,11 +2075,9 @@
         }
         if (totalLen === 0) return;
 
-
         el.classList.remove('token-transition');
         const facingEl = el.querySelector('.facing-indicator');
         const start = performance.now();
-
 
         function step(now) {
           const t = Math.min(1, (now - start) / durationMs);
@@ -1811,7 +2088,6 @@
           const pA = pts[idx], pB = pts[idx + 1];
           el.style.left = `${pA.x + (pB.x - pA.x) * frac}%`;
           el.style.top = `${pA.y + (pB.y - pA.y) * frac}%`;
-
 
           if (facingEl && Math.hypot(pB.x - pA.x, pB.y - pA.y) > 0.1) {
             const deg = (Math.atan2(pB.y - pA.y, (pB.x - pA.x) * 1.8) * 180 / Math.PI) + 90;
@@ -1824,7 +2100,6 @@
       });
     });
 
-
     // Reprodução de Cenas
     document.getElementById('playToggleBtn').addEventListener('click', () => {
       if (isPlaying) return stopPlayback();
@@ -1833,7 +2108,6 @@
       document.getElementById('pauseIcon').classList.remove('hidden');
       document.getElementById('playBtnText').textContent = 'Pausar';
       document.getElementById('playbackBanner').classList.remove('hidden');
-
 
       const updateBanner = () => {
         const sc = getCurrentScene();
@@ -1846,7 +2120,6 @@
         renderAll(); updateBanner();
       }, 2800);
     });
-
 
     // Roteiro Técnico Imprimível
     document.getElementById('scriptBtn').addEventListener('click', () => {
@@ -1874,23 +2147,23 @@
         `;
       }).join('');
 
-
       win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Roteiro — ${state.projectTitle}</title><style>body{font-family:Inter,Arial,sans-serif;color:#111827;max-width:850px;margin:24px auto;padding:0 16px;line-height:1.45}header{border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}h1{margin:0;font-size:22px}.meta{font-size:12px;color:#4b5563}.scene{border:1px solid #d1d5db;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid}.scene-head{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-bottom:8px}.scene-head h2{margin:0;font-size:16px}.cues{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3f4f6;padding:8px;border-radius:6px;font-size:13px;margin-bottom:8px}.desc{font-size:13px;margin:6px 0 10px;color:#374151}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px}h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;color:#4b5563}ul{margin:0;padding-left:18px}.print-btn{padding:8px 16px;background:#111827;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:16px}@media print{.print-btn{display:none}}</style></head><body><button class="print-btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button><header><h1>${state.projectTitle}</h1><div class="meta">${state.scenes.length} cena(s) · ${state.characters.length} personagem(ns)</div></header>${scenesHtml}</body></html>`);
       win.document.close();
     });
-
 
     // Toggles, JSON e PNG
     const toggleZones = () => { state.showZones = !state.showZones; saveState(); renderAll(); };
     const toggleGrid = () => { state.showGrid = !state.showGrid; saveState(); renderAll(); };
     const togglePaths = () => { state.showPaths = !state.showPaths; saveState(); renderAll(); };
+    const toggleGhost = () => { state.showGhost = !state.showGhost; saveState(); renderAll(); };
     document.getElementById('toggleZonesBtn').addEventListener('click', toggleZones);
     document.getElementById('toggleGridBtn').addEventListener('click', toggleGrid);
     document.getElementById('togglePathsBtn').addEventListener('click', togglePaths);
+    document.getElementById('toggleGhostBtn').addEventListener('click', toggleGhost);
     document.getElementById('toggleZonesBtnMobile').addEventListener('click', toggleZones);
     document.getElementById('toggleGridBtnMobile').addEventListener('click', toggleGrid);
     document.getElementById('togglePathsBtnMobile').addEventListener('click', togglePaths);
-
+    document.getElementById('toggleGhostBtnMobile').addEventListener('click', toggleGhost);
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1900,7 +2173,6 @@
       a.click();
       showToast('Backup salvo (JSON).');
     });
-
 
     document.getElementById('importJsonInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1918,7 +2190,6 @@
       e.target.value = '';
     });
 
-
     document.getElementById('exportImgBtn').addEventListener('click', () => {
       const sc = getCurrentScene();
       const canvas = document.createElement('canvas');
@@ -1926,22 +2197,18 @@
       const ctx = canvas.getContext('2d');
       const headerH = 80, boardH = canvas.height - headerH;
 
-
       ctx.fillStyle = '#0b0e14'; ctx.fillRect(0, 0, canvas.width, headerH);
       ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 24px Inter, sans-serif';
       ctx.fillText(`${state.projectTitle} — ${sc.name}`, 32, 36);
       ctx.fillStyle = '#94a3b8'; ctx.font = '15px Inter, sans-serif';
       ctx.fillText([`Luz: ${LIGHT_LABELS[sc.lightPreset || 'warm']}`, sc.lightCue ? `LX: ${sc.lightCue}` : '', sc.soundCue ? `Som: ${sc.soundCue}` : '', sc.duration || ''].filter(Boolean).join('  |  '), 32, 62);
 
-
       ctx.save(); ctx.translate(0, headerH);
       ctx.fillStyle = '#111622'; ctx.fillRect(0, 0, canvas.width, boardH);
-
 
       const sx = canvas.width * 0.09, sy = boardH * 0.15, sw = canvas.width * 0.82, sh = boardH * 0.83;
       ctx.fillStyle = sc.lightPreset === 'blackout' ? '#090c14' : '#242126';
       ctx.fillRect(sx, sy, sw, sh);
-
 
       if (state.showZones) {
         ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
@@ -1952,6 +2219,18 @@
       }
       ctx.strokeStyle = 'rgba(245,158,11,0.6)'; ctx.lineWidth = 3; ctx.strokeRect(sx, sy, sw, sh);
 
+      // Spikes no PNG
+      (sc.spikes || []).forEach(sp => {
+        const spx = (sp.x / 100) * canvas.width, spy = (sp.y / 100) * boardH;
+        ctx.strokeStyle = sp.color || '#facc15';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(spx - 10, spy - 10); ctx.lineTo(spx + 10, spy + 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(spx + 10, spy - 10); ctx.lineTo(spx - 10, spy + 10); ctx.stroke();
+        if (sp.label) {
+          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(sp.label, spx, spy + 14);
+        }
+      });
 
       (sc.backstage || []).forEach(b => {
         const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
@@ -1961,24 +2240,30 @@
         ctx.fillText(b.label, bx, by);
       });
 
-
       (sc.props || []).forEach(p => {
         const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
         const px = (p.x / 100) * canvas.width, py = (p.y / 100) * boardH, scF = (p.scale || 1) * 1.4;
+        const pw = (p.customW || tpl.w) * scF;
+        const ph = (p.customH || tpl.h) * scF;
         ctx.save(); ctx.translate(px, py); ctx.rotate(((p.angle || 0) * Math.PI) / 180);
         if (tpl.isSpot) {
-          const r = (tpl.w * scF) / 2;
+          const sColor = p.spotColor || tpl.color;
+          const sOp = typeof p.spotOpacity === 'number' ? p.spotOpacity : 0.45;
+          const r = pw / 2;
           const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
-          grad.addColorStop(0, 'rgba(251,191,36,0.45)'); grad.addColorStop(1, 'rgba(251,191,36,0)');
+          grad.addColorStop(0, hexToRgba(sColor, sOp)); grad.addColorStop(1, hexToRgba(sColor, 0));
           ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        } else if (p.shape === 'circle') {
+          ctx.beginPath(); ctx.ellipse(0, 0, pw / 2, ph / 2, 0, 0, Math.PI * 2);
+          ctx.fillStyle = p.customColor || tpl.color; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.stroke();
         } else {
-          ctx.fillStyle = tpl.color; ctx.fillRect((-tpl.w * scF) / 2, (-tpl.h * scF) / 2, tpl.w * scF, tpl.h * scF);
-          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.strokeRect((-tpl.w * scF) / 2, (-tpl.h * scF) / 2, tpl.w * scF, tpl.h * scF);
+          ctx.fillStyle = p.customColor || tpl.color; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
         }
         ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(p.label, 0, 0); ctx.restore();
       });
-
 
       if (state.showPaths) {
         Object.entries(sc.paths || {}).forEach(([tid, p]) => {
@@ -1994,7 +2279,6 @@
         });
       }
 
-
       state.characters.forEach(c => {
         const pos = sc.positions[c.id];
         if (!pos || pos.visible === false) return;
@@ -2002,7 +2286,6 @@
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(((pos.angle || 0) * Math.PI) / 180);
         ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-8, -22); ctx.lineTo(8, -22); ctx.closePath();
         ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
-
 
         ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2);
         ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
@@ -2012,7 +2295,6 @@
         ctx.fillText(c.name, cx, cy + 36);
       });
 
-
       ctx.restore();
       const a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
@@ -2020,7 +2302,6 @@
       a.click();
       showToast('Imagem PNG exportada!');
     });
-
 
     renderAll();
     initFromUrl();
