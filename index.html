@@ -48,6 +48,36 @@
     }
 
     .draw-cursor { cursor: crosshair !important; }
+    .stage-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 52%;
+      z-index: 25;
+      pointer-events: none;
+      background: repeating-linear-gradient(90deg, #7f1d1d 0 12px, #991b1b 12px 24px);
+      box-shadow: inset 0 0 28px rgba(0,0,0,.45);
+      transition: transform 650ms cubic-bezier(.22,1,.36,1);
+    }
+    #curtainLeft { left: 0; transform: translateX(0); }
+    #curtainRight { right: 0; transform: translateX(0); }
+    #theaterBoard.curtain-open #curtainLeft { transform: translateX(-100%); }
+    #theaterBoard.curtain-open #curtainRight { transform: translateX(100%); }
+    #theaterBoard.audience-view #stageSurface,
+    #theaterBoard.audience-view #ghostLayer,
+    #theaterBoard.audience-view #spikesLayer,
+    #theaterBoard.audience-view #pathsSvg,
+    #theaterBoard.audience-view #backstageLayer,
+    #theaterBoard.audience-view #propsLayer,
+    #theaterBoard.audience-view #charsLayer,
+    #theaterBoard.audience-view > .audience-hidden-label { display: none; }
+    #audiencePreview { display: none; }
+    #theaterBoard.audience-view #audiencePreview { display: flex; }
+    .path-point { cursor: grab; }
+    .path-point:active { cursor: grabbing; }
+    .stage-name { opacity: 0; transition: opacity .15s ease; }
+    .stage-item:hover .stage-name,
+    .stage-item.selected .stage-name { opacity: 1; }
 
     .light-warm {
       background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(251, 191, 36, 0.20) 0%, rgba(15, 23, 42, 0.05) 70%);
@@ -103,6 +133,9 @@
       <button id="undoBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 transition" title="Desfazer (Ctrl+Z)" disabled>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9m-6-10l4-4m-4 4l4 4"/></svg>
       </button>
+      <button id="redoBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 transition" title="Refazer (Ctrl+Y ou Ctrl+Shift+Z)" disabled>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 000 10h4m6-10l-4-4m4 4l-4 4"/></svg>
+      </button>
 
       <button id="toggleDrawModeBtn" class="edit-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs flex items-center gap-1.5 transition" title="Desenhar trajeto">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -110,6 +143,7 @@
         </svg>
         <span class="hidden md:inline">Trajeto</span>
       </button>
+      <button id="editPathPointsBtn" class="edit-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition" title="Editar pontos do trajeto">Editar pontos</button>
 
       <button id="animatePathsBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-medium text-xs flex items-center gap-1.5 transition" title="Animar trajetos da cena">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -129,6 +163,19 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
         <span class="hidden sm:inline">Compartilhar</span>
       </button>
+
+      <select id="teamViewSelect" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs" title="Visualização por equipe">
+        <option value="all">Todas as equipes</option>
+        <option value="light">Luz</option>
+        <option value="camera-sound">Câmera e Som</option>
+        <option value="cast">Elenco</option>
+        <option value="backstage">Backstage</option>
+      </select>
+      <button id="audienceViewBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs" title="Alternar visão da plateia">Plateia</button>
+      <label class="edit-only px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs cursor-pointer" title="Importar cenário (PDF ou imagem)">
+        Importar cenário
+        <input id="audienceFileInput" type="file" accept="image/*,application/pdf,.pdf" class="hidden">
+      </label>
 
       <div class="hidden xl:flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg p-0.5">
         <button id="toggleZonesBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Zonas</button>
@@ -195,7 +242,7 @@
   <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
 
     <!-- Painel Esquerdo -->
-    <aside class="w-full lg:w-76 xl:w-80 shrink-0 bg-slate-900/80 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col max-h-[32vh] lg:max-h-none overflow-hidden">
+    <aside id="leftPanel" class="w-full lg:w-76 xl:w-80 shrink-0 bg-slate-900/80 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col max-h-[32vh] lg:max-h-none overflow-hidden">
       <div class="grid grid-cols-3 border-b border-slate-800 shrink-0">
         <button id="tabScenesBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-amber-400 text-amber-300 bg-slate-800/40 transition">Cenas</button>
         <button id="tabCastBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Elenco</button>
@@ -250,6 +297,19 @@
           <div>
             <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Anotação da Cena</label>
             <textarea id="sceneDescInput" rows="2" placeholder="Ex: Luz baixa, música entra pela coxia esquerda..." class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="block text-[10px] font-medium text-rose-300/80 mb-0.5">Cortina nesta cena</label>
+              <select id="editSceneCurtain" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-rose-400">
+                <option value="open">Abrir</option>
+                <option value="closed">Fechar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Deixa / momento</label>
+              <input id="editSceneCurtainCue" type="text" placeholder="Ex.: início da cena" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-rose-400">
+            </div>
           </div>
         </div>
       </div>
@@ -355,6 +415,7 @@
 
           <span id="activeLightCueBadge" class="hidden px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300"></span>
           <span id="activeSoundCueBadge" class="hidden px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300"></span>
+          <span id="activeCurtainCueBadge" class="hidden px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300"></span>
         </div>
       </div>
 
@@ -362,15 +423,15 @@
 
         <div id="theaterBoard" class="relative w-full aspect-[16/10] sm:aspect-[18/10] rounded-xl border border-slate-800 backstage-pattern shadow-2xl shadow-black/80 overflow-hidden touch-none">
 
-          <div class="pointer-events-none absolute top-1 inset-x-0 text-center text-[9px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-cyan-300/60">
+          <div class="audience-hidden-label pointer-events-none absolute top-1 inset-x-0 text-center text-[9px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-cyan-300/60">
             Bastidores / Backstage (Atrás da Rotunda)
           </div>
 
-          <div class="pointer-events-none absolute left-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
+          <div class="audience-hidden-label pointer-events-none absolute left-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
             <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl] rotate-180">Coxia Esquerda</span>
           </div>
 
-          <div class="pointer-events-none absolute right-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
+          <div class="audience-hidden-label pointer-events-none absolute right-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
             <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl]">Coxia Direita</span>
           </div>
 
@@ -401,6 +462,11 @@
           <div id="backstageLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
           <div id="propsLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
           <div id="charsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+          <div id="curtainLeft" class="stage-curtain"></div>
+          <div id="curtainRight" class="stage-curtain"></div>
+          <div id="audiencePreview" class="absolute inset-0 z-30 items-center justify-center overflow-hidden bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950">
+            <div id="audiencePreviewContent" class="w-full h-full flex items-center justify-center text-center text-slate-300 text-sm p-8">Importe o PDF ou a imagem do cenário para visualizar da plateia.</div>
+          </div>
         </div>
 
         <div class="w-full py-1.5 rounded-b-xl bg-gradient-to-b from-slate-800/80 to-slate-950 border border-slate-800 text-center">
@@ -732,6 +798,8 @@
         showGrid: true,
         showPaths: true,
         showGhost: false,
+        audienceDesign: null,
+        audienceDesignType: '',
         currentSceneIndex: 0,
         characters: [],
         scenes: [
@@ -742,6 +810,8 @@
             lightPreset: 'warm',
             lightCue: '',
             soundCue: '',
+            curtainAction: 'open',
+            curtainCue: '',
             description: '',
             positions: {},
             props: [],
@@ -765,6 +835,8 @@
         showGrid: true,
         showPaths: true,
         showGhost: false,
+        audienceDesign: null,
+        audienceDesignType: '',
         currentSceneIndex: 0,
         characters: [
           { id: c1, name: 'Ana', initials: 'AN', color: '#f59e0b' },
@@ -778,6 +850,8 @@
             lightPreset: 'warm',
             lightCue: 'LX 01 - Geral 70%',
             soundCue: 'SQ 01 - Piano suave',
+            curtainAction: 'open',
+            curtainCue: '',
             description: 'Ana entra pela coxia esquerda com trajeto marcado até o centro.',
             positions: {
               [c1]: { x: 16, y: 58, angle: 90, visible: true, note: 'Entra devagar pela coxia esquerda.' },
@@ -809,6 +883,8 @@
       if (typeof s.showGrid !== 'boolean') s.showGrid = true;
       if (typeof s.showPaths !== 'boolean') s.showPaths = true;
       if (typeof s.showGhost !== 'boolean') s.showGhost = false;
+      if (typeof s.audienceDesign !== 'string') s.audienceDesign = null;
+      if (typeof s.audienceDesignType !== 'string') s.audienceDesignType = '';
       if (!Array.isArray(s.characters)) s.characters = [];
       if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = getBlankState().scenes;
       s.scenes.forEach((sc, i) => {
@@ -818,14 +894,30 @@
         if (sc.duration == null) sc.duration = '';
         if (sc.lightCue == null) sc.lightCue = '';
         if (sc.soundCue == null) sc.soundCue = '';
-        if (!sc.positions) sc.positions = {};
+        if (sc.curtainAction !== 'closed') sc.curtainAction = 'open';
+        if (sc.curtainCue == null) sc.curtainCue = '';
+        if (!sc.positions || typeof sc.positions !== 'object' || Array.isArray(sc.positions)) sc.positions = {};
         if (!Array.isArray(sc.props)) sc.props = [];
         if (!Array.isArray(sc.spikes)) sc.spikes = [];
         if (!Array.isArray(sc.backstage)) sc.backstage = [];
-        if (!sc.paths) sc.paths = {};
+        if (!sc.paths || typeof sc.paths !== 'object' || Array.isArray(sc.paths)) sc.paths = {};
         sc.props.forEach(p => { if (!p.scale) p.scale = 1; });
         Object.values(sc.positions).forEach(pos => {
           if (typeof pos.visible !== 'boolean') pos.visible = true;
+        });
+      });
+      s.scenes.forEach(sc => {
+        s.characters.forEach(c => {
+          if (!c.id || !sc.positions[c.id]) {
+            if (c.id) sc.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+          } else {
+            const pos = sc.positions[c.id];
+            if (typeof pos.x !== 'number') pos.x = 50;
+            if (typeof pos.y !== 'number') pos.y = 50;
+            if (typeof pos.angle !== 'number') pos.angle = 180;
+            if (typeof pos.visible !== 'boolean') pos.visible = true;
+            if (typeof pos.note !== 'string') pos.note = '';
+          }
         });
       });
       if (typeof s.currentSceneIndex !== 'number' || s.currentSceneIndex >= s.scenes.length || s.currentSceneIndex < 0) {
@@ -836,11 +928,18 @@
 
     let state = loadLocalState();
     let undoStack = [];
+    let redoStack = [];
+    let historySnapshot = JSON.stringify(state);
+    let historyPending = false;
     let selected = null;
     let drawMode = false;
+    let pathEditMode = false;
+    let audienceView = false;
+    let currentTeamView = 'all';
     let isDrawing = false;
     let activeDrawTarget = null;
     let dragging = null;
+    let pathPointDrag = null;
     let isPlaying = false;
     let playTimer = null;
     let readOnlyMode = false;
@@ -860,27 +959,79 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return normalizeState(JSON.parse(raw));
-      } catch (e) {}
+      } catch (e) {
+        console.error('Não foi possível carregar o projeto salvo.', e);
+      }
       return getDefaultState();
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById('undoBtn').disabled = !undoStack.length;
+      document.getElementById('redoBtn').disabled = !redoStack.length;
     }
 
     function pushUndo() {
       if (readOnlyMode) return;
-      undoStack.push(JSON.stringify(state));
+      const snapshot = JSON.stringify(state);
+      if (undoStack[undoStack.length - 1] !== snapshot) undoStack.push(snapshot);
       if (undoStack.length > 30) undoStack.shift();
-      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      redoStack = [];
+      historyPending = true;
+      updateHistoryButtons();
+    }
+
+    function recordSavedState() {
+      const snapshot = JSON.stringify(state);
+      if (snapshot === historySnapshot) {
+        historyPending = false;
+        return;
+      }
+      if (!historyPending) {
+        undoStack.push(historySnapshot);
+        if (undoStack.length > 30) undoStack.shift();
+        redoStack = [];
+      }
+      historySnapshot = snapshot;
+      historyPending = false;
+      updateHistoryButtons();
     }
 
     function performUndo() {
       if (!undoStack.length || readOnlyMode) return;
+      redoStack.push(JSON.stringify(state));
+      if (redoStack.length > 30) redoStack.shift();
       state = normalizeState(JSON.parse(undoStack.pop()));
-      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      historySnapshot = JSON.stringify(state);
+      historyPending = false;
+      updateHistoryButtons();
       saveState();
       renderAll();
       showToast('Ação desfeita.');
     }
 
+    function performRedo() {
+      if (!redoStack.length || readOnlyMode) return;
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 30) undoStack.shift();
+      state = normalizeState(JSON.parse(redoStack.pop()));
+      historySnapshot = JSON.stringify(state);
+      historyPending = false;
+      updateHistoryButtons();
+      saveState();
+      renderAll();
+      showToast('Ação refeita.');
+    }
+
     function saveState(opts = {}) {
+      if (opts.fromRemote) {
+        undoStack = [];
+        redoStack = [];
+        historySnapshot = JSON.stringify(state);
+        historyPending = false;
+        updateHistoryButtons();
+      } else {
+        recordSavedState();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const el = document.getElementById('saveStatus');
@@ -889,7 +1040,12 @@
         saveState._t = setTimeout(() => {
           el.textContent = cloudId ? 'Sincronizado no link' : 'Salvo automaticamente';
         }, 1200);
-      } catch (e) {}
+      } catch (e) {
+        const el = document.getElementById('saveStatus');
+        el.textContent = 'Falha ao salvar localmente';
+        console.error('Não foi possível salvar o projeto neste navegador.', e);
+        showToast('Falha ao salvar. Exporte um backup JSON antes de continuar.');
+      }
 
       if (cloudId && !opts.fromRemote && !readOnlyMode) {
         clearTimeout(cloudPushTimer);
@@ -985,7 +1141,7 @@
     }
 
     async function createCloudRoom() {
-      const payload = { state, updatedBy: CLIENT_ID, updatedAt: Date.now() };
+      const payload = { state: normalizeState(JSON.parse(JSON.stringify(state))), updatedBy: CLIENT_ID, updatedAt: Date.now() };
       const res = await fetch(CLOUD_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -1013,43 +1169,52 @@
         const res = await fetch(`${CLOUD_API}/${encodeURIComponent(cloudId)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ state, updatedBy: CLIENT_ID, updatedAt: now })
+          body: JSON.stringify({ state: normalizeState(JSON.parse(JSON.stringify(state))), updatedBy: CLIENT_ID, updatedAt: now })
         });
         if (res.ok) {
           lastCloudTimestamp = now;
           document.getElementById('saveStatus').textContent = 'Sincronizado no link';
-        }
+        } else document.getElementById('saveStatus').textContent = `Falha ao sincronizar link (HTTP ${res.status})`;
       } catch (e) {
         document.getElementById('saveStatus').textContent = 'Sem conexão (salvo local)';
       }
     }
 
     async function fetchFromCloud(isInitial = false) {
-      if (!cloudId) return;
+      if (!cloudId) return false;
       if (!isInitial && (dragging || isDrawing || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName))) {
-        return;
+        return false;
       }
       try {
         const res = await fetch(`${CLOUD_API}/${encodeURIComponent(cloudId)}`, {
           headers: { 'Accept': 'application/json' },
           cache: 'no-store'
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (isInitial) document.getElementById('saveStatus').textContent = `Falha ao carregar o link (HTTP ${res.status})`;
+          return false;
+        }
         const data = await res.json();
-        if (!data || !data.state) return;
+        if (!data || !data.state) {
+          if (isInitial) document.getElementById('saveStatus').textContent = 'O link não contém um projeto válido';
+          return false;
+        }
 
         if (isInitial || (data.updatedAt > lastCloudTimestamp && data.updatedBy !== CLIENT_ID)) {
           lastCloudTimestamp = data.updatedAt || Date.now();
           const prevScene = state.currentSceneIndex;
           state = normalizeState(data.state);
-          if (!isInitial && prevScene < state.scenes.length) {
-            state.currentSceneIndex = prevScene;
-          }
+          if (!isInitial && prevScene < state.scenes.length) state.currentSceneIndex = prevScene;
           saveState({ fromRemote: true });
           renderAll();
           if (!isInitial) showToast('Atualização recebida!');
         }
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        if (isInitial) document.getElementById('saveStatus').textContent = 'Falha ao carregar o projeto compartilhado';
+        console.error('Não foi possível carregar o projeto compartilhado.', e);
+        return false;
+      }
     }
 
     function startCloudPolling() {
@@ -1074,14 +1239,18 @@
     async function encodeFallbackUrl() {
       const bytes = new TextEncoder().encode(JSON.stringify(state));
       const ro = document.getElementById('shareReadOnlyCheck').checked;
+      let url;
       if (typeof CompressionStream !== 'undefined') {
         const cs = new CompressionStream('gzip');
         const w = cs.writable.getWriter();
         w.write(bytes); w.close();
         const comp = new Uint8Array(await new Response(cs.readable).arrayBuffer());
-        return `${getBaseUrl()}#p=g:${bytesToBase64Url(comp)}${ro ? '&ver=1' : ''}`;
+        url = `${getBaseUrl()}#p=g:${bytesToBase64Url(comp)}${ro ? '&ver=1' : ''}`;
+      } else {
+        url = `${getBaseUrl()}#p=r:${bytesToBase64Url(bytes)}${ro ? '&ver=1' : ''}`;
       }
-      return `${getBaseUrl()}#p=r:${bytesToBase64Url(bytes)}${ro ? '&ver=1' : ''}`;
+      if (url.length > 100_000) throw new Error('O projeto é grande demais para um link offline.');
+      return url;
     }
     async function decodeFallbackUrl(encoded) {
       if (encoded.startsWith('g:') && typeof DecompressionStream !== 'undefined') {
@@ -1100,7 +1269,7 @@
       document.querySelectorAll('.edit-only').forEach(el => el.classList.toggle('hidden', readOnlyMode));
       const inputs = [
         'projectTitleInput', 'editSceneName', 'editSceneDuration', 'editSceneLightPreset',
-        'editSceneLightCue', 'editSceneSoundCue', 'sceneDescInput',
+        'editSceneLightCue', 'editSceneSoundCue', 'editSceneCurtain', 'editSceneCurtainCue', 'sceneDescInput',
         'editCharName', 'editCharInitials', 'editCharColor', 'editCharVisible', 'editCharAngle', 'editCharNote',
         'editPropLabel', 'editPropAngle', 'editPropScale',
         'editPropCustomColor', 'editPropCustomShape', 'editPropCustomW', 'editPropCustomH',
@@ -1129,8 +1298,8 @@
       if (id) {
         cloudId = id;
         markOnlineActive();
-        await fetchFromCloud(true);
-        showToast('Espetáculo sincronizado carregado!');
+        if (await fetchFromCloud(true)) showToast('Espetáculo sincronizado carregado!');
+        else showToast('Não foi possível carregar os dados deste link.');
       } else if (snap) {
         try {
           state = await decodeFallbackUrl(snap);
@@ -1176,13 +1345,20 @@
         await navigator.clipboard.writeText(url).catch(() => {});
         showToast('Link gerado e copiado!');
       } catch (e) {
-        const fallbackUrl = await encodeFallbackUrl();
-        document.getElementById('generateShareLinkBtn').classList.add('hidden');
-        document.getElementById('readyLinkBox').classList.remove('hidden');
-        document.getElementById('shareLinkInput').value = fallbackUrl;
-        document.getElementById('shareStatusMsg').textContent = 'Link gerado no modo offline (para novas alterações, gere novamente).';
-        await navigator.clipboard.writeText(fallbackUrl).catch(() => {});
-        showToast('Link copiado!');
+        try {
+          const fallbackUrl = await encodeFallbackUrl();
+          document.getElementById('generateShareLinkBtn').classList.add('hidden');
+          document.getElementById('readyLinkBox').classList.remove('hidden');
+          document.getElementById('shareLinkInput').value = fallbackUrl;
+          document.getElementById('shareStatusMsg').textContent = 'Link gerado no modo offline (para novas alterações, gere novamente).';
+          await navigator.clipboard.writeText(fallbackUrl).catch(() => {});
+          showToast('Link copiado!');
+        } catch (fallbackError) {
+          console.error('Não foi possível gerar um link de compartilhamento.', e, fallbackError);
+          document.getElementById('shareStatusMsg').textContent = 'Não foi possível criar o link. Verifique a conexão; projetos grandes exigem o link online.';
+          document.getElementById('readyLinkBox').classList.remove('hidden');
+          showToast('Falha ao criar o link compartilhável.');
+        }
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>🔗 Gerar e Copiar Link</span>';
@@ -1297,13 +1473,30 @@
       else lxBadge.classList.add('hidden');
       if (scene.soundCue) { sqBadge.textContent = `🔊 ${scene.soundCue}`; sqBadge.classList.remove('hidden'); }
       else sqBadge.classList.add('hidden');
+      const curtainBadge = document.getElementById('activeCurtainCueBadge');
+      if (scene.curtainCue) {
+        curtainBadge.textContent = `🎭 ${scene.curtainAction === 'closed' ? 'Fechar' : 'Abrir'}: ${scene.curtainCue}`;
+        curtainBadge.classList.remove('hidden');
+      } else curtainBadge.classList.add('hidden');
 
       document.getElementById('editSceneName').value = scene.name || '';
       document.getElementById('editSceneDuration').value = scene.duration || '';
       document.getElementById('editSceneLightPreset').value = scene.lightPreset || 'warm';
       document.getElementById('editSceneLightCue').value = scene.lightCue || '';
       document.getElementById('editSceneSoundCue').value = scene.soundCue || '';
+      document.getElementById('editSceneCurtain').value = scene.curtainAction || 'open';
+      document.getElementById('editSceneCurtainCue').value = scene.curtainCue || '';
       document.getElementById('sceneDescInput').value = scene.description || '';
+      document.getElementById('theaterBoard').classList.toggle('curtain-open', scene.curtainAction !== 'closed');
+      document.getElementById('theaterBoard').classList.toggle('audience-view', audienceView);
+      document.getElementById('audienceViewBtn').classList.toggle('bg-indigo-600', audienceView);
+      document.getElementById('audienceViewBtn').textContent = audienceView ? 'Voltar ao palco' : 'Plateia';
+      document.getElementById('editPathPointsBtn').classList.toggle('bg-emerald-600', pathEditMode);
+      document.getElementById('editPathPointsBtn').textContent = pathEditMode ? 'Concluir pontos' : 'Editar pontos';
+      document.getElementById('teamViewSelect').value = currentTeamView;
+      document.getElementById('leftPanel').classList.toggle('hidden', currentTeamView !== 'all');
+      document.getElementById('inspectorPanel').classList.toggle('hidden', currentTeamView !== 'all');
+      renderAudiencePreview();
 
       renderScenesList();
       renderCastList();
@@ -1312,6 +1505,28 @@
       renderPaths(scene);
       renderDrawTargetOptions(scene);
       renderInspector();
+    }
+
+    function renderAudiencePreview() {
+      const content = document.getElementById('audiencePreviewContent');
+      content.replaceChildren();
+      if (!state.audienceDesign) {
+        content.textContent = 'Importe o PDF ou a imagem do cenário para visualizar da plateia.';
+        return;
+      }
+      if (state.audienceDesignType === 'application/pdf') {
+        const frame = document.createElement('iframe');
+        frame.src = state.audienceDesign;
+        frame.title = 'Projeto do cenário em PDF';
+        frame.className = 'w-full h-full border-0 bg-white';
+        content.appendChild(frame);
+      } else {
+        const image = document.createElement('img');
+        image.src = state.audienceDesign;
+        image.alt = 'Projeto do cenário visto da plateia';
+        image.className = 'w-full h-full object-contain';
+        content.appendChild(image);
+      }
     }
 
     function renderGhost() {
@@ -1345,10 +1560,7 @@
         el.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center opacity-35';
         el.style.left = `${pos.x}%`;
         el.style.top = `${pos.y}%`;
-        el.innerHTML = `
-          <div class="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold text-white border-2 border-dashed border-white/80" style="background:${hexToRgba(c.color, 0.45)}">${c.initials}</div>
-          <span class="mt-0.5 px-1 rounded bg-purple-950/80 text-[9px] text-purple-200 whitespace-nowrap">${c.name} (ant.)</span>
-        `;
+        el.innerHTML = `<div class="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold text-white border-2 border-dashed border-white/80" style="background:${hexToRgba(c.color, 0.45)}" title="${c.name} (ant.)">${c.initials}</div>`;
         layer.appendChild(el);
       });
     }
@@ -1459,12 +1671,16 @@
       bsLayer.innerHTML = '';
       propsLayer.innerHTML = '';
       charsLayer.innerHTML = '';
+      spikesLayer.classList.toggle('hidden', !['all', 'backstage'].includes(currentTeamView));
+      bsLayer.classList.toggle('hidden', !['all', 'backstage'].includes(currentTeamView));
+      propsLayer.classList.toggle('hidden', !['all', 'light', 'camera-sound'].includes(currentTeamView));
+      charsLayer.classList.toggle('hidden', !['all', 'cast', 'camera-sound'].includes(currentTeamView));
 
       // Fitas no Chão (Spikes)
       (scene.spikes || []).forEach((sp) => {
         const isSel = selected && selected.type === 'spike' && selected.id === sp.id;
         const el = document.createElement('div');
-        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`;
+        el.className = `stage-item pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'selected' : ''}`;
         el.style.left = `${sp.x}%`;
         el.style.top = `${sp.y}%`;
         el.innerHTML = `
@@ -1472,9 +1688,10 @@
             <span class="absolute w-4 h-1 rounded-sm rotate-45 shadow" style="background:${sp.color || '#facc15'}"></span>
             <span class="absolute w-4 h-1 rounded-sm -rotate-45 shadow" style="background:${sp.color || '#facc15'}"></span>
           </div>
-          ${sp.label ? `<span class="mt-0.5 px-1 rounded bg-slate-950/80 text-[9px] font-semibold text-slate-200 whitespace-nowrap">${sp.label}</span>` : ''}
+          ${sp.label ? `<span class="stage-name mt-0.5 px-1 rounded bg-slate-950/80 text-[9px] font-semibold text-slate-200 whitespace-nowrap">${sp.label}</span>` : ''}
         `;
         attachDrag(el, 'spike', sp.id);
+        el.classList.toggle('hidden', !['all', 'backstage'].includes(currentTeamView));
         spikesLayer.appendChild(el);
       });
 
@@ -1482,18 +1699,23 @@
         const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
         const isSel = selected && selected.type === 'bs' && selected.id === b.id;
         const el = document.createElement('div');
-        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-md border text-[10px] font-semibold flex items-center gap-1 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-cyan-400' : ''}`;
+        el.className = `stage-item pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-md border text-[10px] font-semibold flex items-center gap-1 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-cyan-400 selected' : ''}`;
         el.style.left = `${b.x}%`;
         el.style.top = `${b.y}%`;
         el.style.backgroundColor = `${tpl.color}dd`;
         el.style.borderColor = 'rgba(255,255,255,0.25)';
-        el.innerHTML = `<span>${tpl.icon}</span><span class="whitespace-nowrap">${b.label}</span>`;
+        el.innerHTML = `<span>${tpl.icon}</span><span class="stage-name whitespace-nowrap">${b.label}</span>`;
         attachDrag(el, 'bs', b.id);
+        el.classList.toggle('hidden', !['all', 'backstage'].includes(currentTeamView));
         bsLayer.appendChild(el);
       });
 
       (scene.props || []).forEach((p) => {
         const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
+        const propVisible = currentTeamView === 'all' ||
+          (currentTeamView === 'light' && Boolean(tpl.isSpot)) ||
+          (currentTeamView === 'camera-sound' && ['microfone', 'foco'].includes(p.type));
+        if (!propVisible) return;
         const scale = p.scale || 1;
         const w = (p.customW || tpl.w) * scale;
         const h = (p.customH || tpl.h) * scale;
@@ -1503,12 +1725,12 @@
         if (tpl.isSpot) {
           const sColor = p.spotColor || tpl.color;
           const sOp = typeof p.spotOpacity === 'number' ? p.spotOpacity : 0.45;
-          el.className = `pointer-events-auto absolute rounded-full border border-dashed flex items-center justify-center text-[10px] font-semibold text-white/90 ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-300' : ''}`;
+          el.className = `stage-item pointer-events-auto absolute rounded-full border border-dashed flex items-center justify-center text-[10px] font-semibold text-white/90 ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-300 selected' : ''}`;
           el.style.borderColor = hexToRgba(sColor, 0.75);
           el.style.background = `radial-gradient(circle, ${hexToRgba(sColor, sOp)} 0%, ${hexToRgba(sColor, sOp * 0.16)} 70%, transparent 100%)`;
         } else {
           const shapeClass = p.shape === 'circle' ? 'rounded-full' : 'rounded-md';
-          el.className = `pointer-events-auto absolute ${shapeClass} border border-white/20 flex items-center justify-center text-[10px] font-semibold text-white/90 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-400' : ''}`;
+          el.className = `stage-item pointer-events-auto absolute ${shapeClass} border border-white/20 flex items-center justify-center text-[10px] font-semibold text-white/90 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-400 selected' : ''}`;
           el.style.backgroundColor = p.customColor || tpl.color;
         }
         el.style.left = `${p.x}%`;
@@ -1516,19 +1738,25 @@
         el.style.width = `${w}px`;
         el.style.height = `${h}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${p.angle || 0}deg)`;
-        el.textContent = p.label;
+        el.title = p.label;
+        el.setAttribute('aria-label', p.label);
+        const label = document.createElement('span');
+        label.className = 'stage-name absolute top-full mt-0.5 px-1 rounded bg-slate-950/85 text-[9px] whitespace-nowrap';
+        label.textContent = p.label;
+        el.appendChild(label);
         attachDrag(el, 'prop', p.id);
         propsLayer.appendChild(el);
       });
 
       state.characters.forEach((c) => {
+        if (!['all', 'cast', 'camera-sound'].includes(currentTeamView)) return;
         if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
         const pos = scene.positions[c.id];
         if (pos.visible === false) return;
         const isSel = selected && selected.type === 'char' && selected.id === c.id;
         const el = document.createElement('div');
         el.id = `token_${c.id}`;
-        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} token-transition`;
+        el.className = `stage-item pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} token-transition ${isSel ? 'selected' : ''}`;
         el.style.left = `${pos.x}%`;
         el.style.top = `${pos.y}%`;
         el.innerHTML = `
@@ -1538,8 +1766,9 @@
             </div>
             <span>${c.initials}</span>
           </div>
-          <span class="mt-0.5 px-1.5 rounded bg-slate-950/85 text-[10px] font-medium text-slate-100 whitespace-nowrap">${c.name}</span>
+          <span class="stage-name mt-0.5 px-1.5 rounded bg-slate-950/85 text-[10px] font-medium text-slate-100 whitespace-nowrap">${c.name}</span>
         `;
+        el.title = c.name;
         attachDrag(el, 'char', c.id);
         charsLayer.appendChild(el);
       });
@@ -1553,6 +1782,7 @@
       Object.entries(scene.paths).forEach(([targetId, pathData]) => {
         if (!pathData || !pathData.points || pathData.points.length < 2) return;
         if (scene.positions[targetId] && scene.positions[targetId].visible === false) return;
+        if (currentTeamView === 'light' || (currentTeamView === 'backstage' && targetId !== 'backstage_route')) return;
 
         const color = pathData.color || '#10b981';
         const d = pathData.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${(pt.x * 1.8).toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
@@ -1565,7 +1795,66 @@
         poly.setAttribute('stroke-linejoin', 'round');
         if (pathData.style === 'dashed') poly.setAttribute('stroke-dasharray', '3 2');
         if (pathData.style === 'dotted') poly.setAttribute('stroke-dasharray', '0.8 2');
+        if (pathEditMode) {
+          poly.setAttribute('pointer-events', 'stroke');
+          poly.style.cursor = 'copy';
+          poly.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const point = getBoardPoint(e);
+            const points = scene.paths[targetId].points;
+            let nearestSegment = 0;
+            let nearestDistance = Infinity;
+            for (let i = 0; i < points.length - 1; i++) {
+              const a = points[i], b = points[i + 1];
+              const dx = (b.x - a.x) * 1.8, dy = b.y - a.y;
+              const px = (point.x - a.x) * 1.8, py = point.y - a.y;
+              const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+              const distance = Math.hypot(px - t * dx, py - t * dy);
+              if (distance < nearestDistance) { nearestDistance = distance; nearestSegment = i; }
+            }
+            pushUndo();
+            points.splice(nearestSegment + 1, 0, point);
+            saveState();
+            renderPaths(scene);
+          });
+        }
         svg.appendChild(poly);
+
+        if (pathEditMode) {
+          pathData.points.forEach((point, index) => {
+            const handle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            handle.setAttribute('class', 'path-point');
+            handle.setAttribute('cx', `${point.x * 1.8}`);
+            handle.setAttribute('cy', `${point.y}`);
+            handle.setAttribute('r', '1.8');
+            handle.setAttribute('fill', color);
+            handle.setAttribute('stroke', '#f8fafc');
+            handle.setAttribute('stroke-width', '0.7');
+            handle.setAttribute('pointer-events', 'all');
+            handle.setAttribute('aria-label', `Ponto ${index + 1} do trajeto`);
+            handle.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (readOnlyMode) return;
+              pushUndo();
+              pathPointDrag = { targetId, index };
+            });
+            handle.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (readOnlyMode || pathData.points.length <= 2) {
+                if (pathData.points.length <= 2) showToast('O trajeto precisa manter pelo menos dois pontos.');
+                return;
+              }
+              pushUndo();
+              pathData.points.splice(index, 1);
+              saveState();
+              renderPaths(scene);
+            });
+            svg.appendChild(handle);
+          });
+        }
 
         const p2 = pathData.points[pathData.points.length - 1];
         const p1 = pathData.points[pathData.points.length - 2];
@@ -1578,6 +1867,37 @@
         svg.appendChild(arrow);
       });
     }
+
+    function getBoardPoint(e) {
+      const rect = theaterBoard.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)),
+        y: Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))
+      };
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pathPointDrag) return;
+      const points = getCurrentScene().paths[pathPointDrag.targetId]?.points;
+      if (!points?.[pathPointDrag.index]) return;
+      const point = getBoardPoint(e);
+      pathPointDrag.moved = true;
+      points[pathPointDrag.index] = point;
+      renderPaths(getCurrentScene());
+    });
+    window.addEventListener('pointerup', () => {
+      if (!pathPointDrag) return;
+      const moved = pathPointDrag.moved;
+      pathPointDrag = null;
+      if (moved) {
+        saveState();
+        renderScenesList();
+      } else {
+        undoStack.pop();
+        historyPending = false;
+        updateHistoryButtons();
+      }
+    });
 
     function renderDrawTargetOptions(scene) {
       const sel = document.getElementById('drawTargetSelect');
@@ -1646,7 +1966,8 @@
         dragging = null;
         if (!wasMoved) {
           undoStack.pop();
-          document.getElementById('undoBtn').disabled = undoStack.length === 0;
+          historyPending = false;
+          updateHistoryButtons();
         } else {
           saveState();
         }
@@ -1802,6 +2123,20 @@
       saveState(); renderScenesList();
       document.getElementById('activeSceneHeading').textContent = `${getCurrentScene().name}${getCurrentScene().duration ? ` • ${getCurrentScene().duration}` : ''}`;
     });
+    document.getElementById('editSceneCurtain').addEventListener('change', (e) => {
+      getCurrentScene().curtainAction = e.target.value;
+      saveState(); renderAll();
+    });
+    document.getElementById('editSceneCurtainCue').addEventListener('input', (e) => {
+      const scene = getCurrentScene();
+      scene.curtainCue = e.target.value;
+      const badge = document.getElementById('activeCurtainCueBadge');
+      if (scene.curtainCue) {
+        badge.textContent = `🎭 ${scene.curtainAction === 'closed' ? 'Fechar' : 'Abrir'}: ${scene.curtainCue}`;
+        badge.classList.remove('hidden');
+      } else badge.classList.add('hidden');
+      saveState();
+    });
     document.getElementById('editSceneLightPreset').addEventListener('change', (e) => {
       pushUndo(); getCurrentScene().lightPreset = e.target.value; saveState(); renderAll();
     });
@@ -1954,7 +2289,9 @@
       const color = document.getElementById('newCharColor').value;
       const c = { id: uid('char'), name, initials, color };
       state.characters.push(c);
-      getCurrentScene().positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+      state.scenes.forEach(scene => {
+        scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+      });
       document.getElementById('newCharName').value = '';
       document.getElementById('newCharInitials').value = '';
       saveState(); renderAll();
@@ -1987,7 +2324,8 @@
     document.getElementById('addSceneBtn').addEventListener('click', () => {
       pushUndo();
       const n = state.scenes.length + 1;
-      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', description: '', positions: {}, props: [], spikes: [], backstage: [], paths: {} });
+      const positions = Object.fromEntries(state.characters.map(c => [c.id, { x: 50, y: 50, angle: 180, visible: true, note: '' }]));
+      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', curtainAction: 'open', curtainCue: '', description: '', positions, props: [], spikes: [], backstage: [], paths: {} });
       state.currentSceneIndex = state.scenes.length - 1;
       saveState(); renderAll();
     });
@@ -2015,14 +2353,22 @@
     });
 
     document.getElementById('undoBtn').addEventListener('click', performUndo);
+    document.getElementById('redoBtn').addEventListener('click', performRedo);
     window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z' && e.shiftKey && redoStack.length) {
+        e.preventDefault(); performRedo();
+      } else if (key === 'y' && redoStack.length) {
+        e.preventDefault(); performRedo();
+      } else if (key === 'z' && !e.shiftKey && undoStack.length) {
         e.preventDefault(); performUndo();
       }
     });
 
     function setDrawMode(enabled, targetId = null) {
       drawMode = enabled && !readOnlyMode;
+      if (drawMode) pathEditMode = false;
       document.getElementById('drawToolbar').classList.toggle('hidden', !drawMode);
       theaterBoard.classList.toggle('draw-cursor', drawMode);
       if (targetId && drawMode) {
@@ -2032,10 +2378,51 @@
       }
     }
     document.getElementById('toggleDrawModeBtn').addEventListener('click', () => setDrawMode(!drawMode));
+    document.getElementById('editPathPointsBtn').addEventListener('click', () => {
+      pathEditMode = !pathEditMode;
+      if (pathEditMode) setDrawMode(false);
+      renderAll();
+      if (pathEditMode) showToast('Arraste os pontos, clique duas vezes na linha para inserir ou clique com o botão direito para remover.');
+    });
     document.getElementById('exitDrawModeBtn').addEventListener('click', () => setDrawMode(false));
     document.getElementById('drawForSelectedBtn').addEventListener('click', () => setDrawMode(true, selected?.id));
     document.getElementById('drawForPropBtn').addEventListener('click', () => setDrawMode(true, selected?.id));
     document.getElementById('quickDrawBackstageBtn').addEventListener('click', () => setDrawMode(true, 'backstage_route'));
+    document.getElementById('teamViewSelect').addEventListener('change', (e) => {
+      currentTeamView = e.target.value;
+      document.getElementById('inspectorPanel').classList.toggle('hidden', currentTeamView !== 'all');
+      renderAll();
+    });
+    document.getElementById('audienceViewBtn').addEventListener('click', () => {
+      audienceView = !audienceView;
+      renderAll();
+    });
+    document.getElementById('audienceFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!(file.type.startsWith('image/') || isPdf)) {
+        showToast('Escolha um arquivo PDF ou uma imagem.');
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('O arquivo deve ter no máximo 2 MB para caber no salvamento local e compartilhamento.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => showToast('Não foi possível ler o arquivo do cenário.');
+      reader.onload = () => {
+        pushUndo();
+        state.audienceDesign = String(reader.result);
+        state.audienceDesignType = isPdf ? 'application/pdf' : file.type;
+        audienceView = true;
+        saveState();
+        renderAll();
+        showToast('Projeto do cenário importado.');
+      };
+      reader.readAsDataURL(file);
+    });
 
     document.getElementById('clearTargetPathBtn').addEventListener('click', () => {
       pushUndo();
@@ -2261,8 +2648,7 @@
           ctx.fillStyle = p.customColor || tpl.color; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
           ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
         }
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.label, 0, 0); ctx.restore();
+        ctx.restore();
       });
 
       if (state.showPaths) {
@@ -2291,8 +2677,6 @@
         ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.initials, cx, cy);
-        ctx.fillStyle = '#f8fafc'; ctx.font = '600 14px Inter, sans-serif';
-        ctx.fillText(c.name, cx, cy + 36);
       });
 
       ctx.restore();
