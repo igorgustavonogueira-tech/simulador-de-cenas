@@ -1,0 +1,2029 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulador de Palco e Marcação Cênica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0e14;
+      color: #f1f5f9;
+      overscroll-behavior: none;
+    }
+
+
+    .stage-floor {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 2px,
+          transparent 2px,
+          transparent 48px
+        ),
+        linear-gradient(180deg, #1b1d26 0%, #242126 55%, #2b2420 100%);
+    }
+
+
+    .backstage-pattern {
+      background-color: #111622;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+
+    .token-transition {
+      transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.25s ease;
+    }
+    .facing-transition {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lighting-transition {
+      transition: background 0.6s ease, opacity 0.6s ease;
+    }
+
+
+    .draw-cursor { cursor: crosshair !important; }
+
+
+    .light-warm {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(251, 191, 36, 0.20) 0%, rgba(15, 23, 42, 0.05) 70%);
+    }
+    .light-bright {
+      background: radial-gradient(ellipse 95% 90% at 50% 50%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 248, 220, 0.08) 100%);
+    }
+    .light-cool {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.45) 75%);
+    }
+    .light-dim {
+      background: radial-gradient(ellipse 65% 60% at 50% 50%, rgba(251, 191, 36, 0.08) 0%, rgba(2, 6, 23, 0.62) 75%);
+    }
+    .light-dramatic {
+      background: radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.28) 0%, rgba(2, 6, 23, 0.78) 52%);
+    }
+    .light-red {
+      background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(244, 63, 94, 0.26) 0%, rgba(15, 23, 42, 0.5) 75%);
+    }
+    .light-blackout {
+      background: rgba(2, 6, 23, 0.86);
+    }
+
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+
+  <!-- Barra Superior -->
+  <header class="h-14 shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7c4 2 5 7 5 10M21 7c-4 2-5 7-5 10M3 7h18M4 17h16M8 10h8"/>
+        </svg>
+      </div>
+      <div class="min-w-0 hidden sm:flex flex-col">
+        <div class="flex items-center gap-1.5">
+          <input id="projectTitleInput" type="text" value="Meu Espetáculo" class="bg-transparent text-sm font-semibold tracking-tight text-slate-100 focus:outline-none focus:bg-slate-800/80 rounded px-1 -ml-1 w-36 md:w-44 truncate" title="Clique para renomear o espetáculo" />
+          <span id="liveBadge" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-semibold text-emerald-300 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Online
+          </span>
+        </div>
+        <p id="saveStatus" class="text-[11px] text-slate-400 leading-none">Salvo automaticamente</p>
+      </div>
+    </div>
+
+
+    <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
+      <button id="undoBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 transition" title="Desfazer (Ctrl+Z)" disabled>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9m-6-10l4-4m-4 4l4 4"/></svg>
+      </button>
+
+
+      <button id="toggleDrawModeBtn" class="edit-only px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs flex items-center gap-1.5 transition" title="Desenhar trajeto">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.121 2.121 0 00-3-3L5 17v3z"/>
+        </svg>
+        <span class="hidden md:inline">Trajeto</span>
+      </button>
+
+
+      <button id="animatePathsBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-medium text-xs flex items-center gap-1.5 transition" title="Animar trajetos da cena">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+        </svg>
+        <span class="hidden lg:inline">Animar</span>
+      </button>
+
+
+      <button id="playToggleBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-lg shadow-amber-500/10" title="Reproduzir sequência de cenas">
+        <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <span class="hidden sm:inline" id="playBtnText">Reproduzir</span>
+      </button>
+
+
+      <!-- Compartilhar (1 clique) -->
+      <button id="shareBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow-lg shadow-indigo-500/20" title="Gerar link compartilhável com atualização automática">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        <span class="hidden sm:inline">Compartilhar</span>
+      </button>
+
+
+      <div class="hidden xl:flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg p-0.5">
+        <button id="toggleZonesBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Zonas</button>
+        <button id="toggleGridBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Grade</button>
+        <button id="togglePathsBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Trajetos</button>
+      </div>
+
+
+      <button id="scriptBtn" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Roteiro Técnico para imprimir/PDF">
+        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="hidden 2xl:inline">Roteiro</span>
+      </button>
+
+
+      <button id="newBlankBtn" class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-200 text-xs font-medium flex items-center gap-1 transition" title="Começar projeto em branco">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </button>
+
+
+      <button id="exportImgBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Exportar imagem (PNG)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </button>
+
+
+      <button id="exportJsonBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Salvar backup (JSON)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      </button>
+
+
+      <label class="edit-only p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition cursor-pointer" title="Abrir backup (JSON)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+    </div>
+  </header>
+
+
+  <!-- Banner Modo Somente Leitura -->
+  <div id="readOnlyBanner" class="hidden shrink-0 bg-indigo-950/90 border-b border-indigo-500/40 px-3 py-1.5 flex items-center justify-between gap-2 text-xs z-20">
+    <span class="text-indigo-200 flex items-center gap-2">
+      <span>👁</span>
+      <span><strong>Modo Visualização</strong> — Você vê todas as alterações automaticamente sem mover nada por engano.</span>
+    </span>
+    <button id="exitReadOnlyBtn" class="px-2.5 py-1 rounded-md bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400/40 text-indigo-100 font-semibold shrink-0 transition">Editar</button>
+  </div>
+
+
+  <!-- Barra Contextual do Modo Desenho -->
+  <div id="drawToolbar" class="hidden shrink-0 bg-emerald-950/90 border-b border-emerald-500/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Desenhando Trajeto de:
+      </span>
+      <select id="drawTargetSelect" class="rounded-lg bg-slate-950 border border-emerald-500/40 px-2.5 py-1 text-xs text-slate-100 focus:outline-none focus:border-emerald-400"></select>
+      <select id="drawStyleSelect" class="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+        <option value="solid">Linha Contínua</option>
+        <option value="dashed">Tracejada</option>
+        <option value="dotted">Pontilhada</option>
+      </select>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="clearTargetPathBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">Limpar Este</button>
+      <button id="clearAllPathsBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs text-rose-200 transition">Limpar Todos</button>
+      <button id="exitDrawModeBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">Concluir</button>
+    </div>
+  </div>
+
+
+  <!-- Conteúdo Principal -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+
+    <!-- Painel Esquerdo -->
+    <aside class="w-full lg:w-76 xl:w-80 shrink-0 bg-slate-900/80 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col max-h-[32vh] lg:max-h-none overflow-hidden">
+      <div class="grid grid-cols-3 border-b border-slate-800 shrink-0">
+        <button id="tabScenesBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-amber-400 text-amber-300 bg-slate-800/40 transition">Cenas</button>
+        <button id="tabCastBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Elenco</button>
+        <button id="tabBackstageBtn" class="py-2.5 text-[11px] font-semibold tracking-wide uppercase border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Bastidores</button>
+      </div>
+
+
+      <!-- Aba Cenas -->
+      <div id="tabScenesContent" class="flex-1 flex flex-col min-h-0 p-3 gap-2.5 overflow-y-auto">
+        <div class="edit-only flex items-center gap-1.5">
+          <button id="addSceneBtn" class="flex-1 py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 transition">+ Nova Cena</button>
+          <button id="dupSceneBtn" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition">Duplicar</button>
+        </div>
+
+
+        <div id="scenesList" class="flex flex-col gap-1.5"></div>
+
+
+        <div class="mt-auto pt-2.5 border-t border-slate-800 flex flex-col gap-2">
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="col-span-2">
+              <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Nome da Cena</label>
+              <input id="editSceneName" type="text" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Duração</label>
+              <input id="editSceneDuration" type="text" placeholder="3 min" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Luz do Palco</label>
+            <select id="editSceneLightPreset" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+              <option value="warm">☀ Âmbar Teatral</option>
+              <option value="bright">💡 Luz Geral</option>
+              <option value="cool">🌙 Noturno / Frio</option>
+              <option value="dim">🕯 Meia-Luz</option>
+              <option value="dramatic">🔦 Foco Central</option>
+              <option value="red">🔴 Tensão / Carmesim</option>
+              <option value="blackout">⬛ Blackout</option>
+            </select>
+          </div>
+
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="block text-[10px] font-medium text-amber-300/80 mb-0.5">Deixa de Luz</label>
+              <input id="editSceneLightCue" type="text" placeholder="LX 01" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-sky-300/80 mb-0.5">Deixa de Som</label>
+              <input id="editSceneSoundCue" type="text" placeholder="Música 01" class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-0.5">Anotação da Cena</label>
+            <textarea id="sceneDescInput" rows="2" placeholder="Ex: Luz baixa, música entra pela coxia esquerda..." class="w-full rounded-lg bg-slate-950/80 border border-slate-700/80 px-2 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Aba Elenco & Objetos -->
+      <div id="tabCastContent" class="hidden flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto">
+        <div class="edit-only bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
+          <h3 class="text-xs font-semibold text-slate-200">Adicionar Personagem</h3>
+          <div class="flex gap-1.5">
+            <input id="newCharName" type="text" placeholder="Nome (ex: Julieta)" class="flex-1 min-w-0 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            <input id="newCharColor" type="color" value="#f59e0b" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer shrink-0 p-0.5" />
+          </div>
+          <div class="flex gap-1.5">
+            <input id="newCharInitials" type="text" maxlength="3" placeholder="Sigla (JU)" class="w-24 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs uppercase text-slate-100 focus:outline-none focus:border-amber-400" />
+            <button id="addCharBtn" class="flex-1 py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition">+ Adicionar</button>
+          </div>
+        </div>
+
+
+        <div>
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Personagens</h3>
+          <div id="charList" class="flex flex-col gap-1.5"></div>
+        </div>
+
+
+        <div class="edit-only pt-2 border-t border-slate-800">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Objetos de Cena</h3>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-prop="mesa" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>▭</span> Mesa</button>
+            <button data-prop="cadeira" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>⊔</span> Cadeira</button>
+            <button data-prop="sofa" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🛋</span> Sofá</button>
+            <button data-prop="cama" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🛏</span> Cama</button>
+            <button data-prop="porta" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>▯</span> Porta</button>
+            <button data-prop="praticavel" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>▣</span> Praticável</button>
+            <button data-prop="escada" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🪜</span> Escada</button>
+            <button data-prop="arvore" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🌳</span> Árvore</button>
+            <button data-prop="microfone" class="add-prop-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition"><span>🎤</span> Microfone</button>
+            <button data-prop="foco" class="add-prop-btn py-1.5 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs text-amber-200 flex items-center gap-1.5 transition"><span>🔦</span> Foco Luz</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Aba Backstage -->
+      <div id="tabBackstageContent" class="hidden flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto">
+        <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-2.5">
+          <h3 class="text-xs font-semibold text-cyan-300 mb-1">Bastidores</h3>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Posicione estações técnicas nas coxias ou no fundo do palco.</p>
+        </div>
+
+
+        <div class="edit-only">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Adicionar Item Técnico</h3>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button data-bs="contrarregra" class="add-bs-btn py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-2 transition"><span>🧰</span> Mesa de Contrarregra</button>
+            <button data-bs="figurino" class="add-bs-btn py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-2 transition"><span>👗</span> Troca Rápida / Figurino</button>
+            <button data-bs="equipamento" class="add-bs-btn py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-2 transition"><span>🎛</span> Som / Luz / Equipamento</button>
+            <button data-bs="equipe" class="add-bs-btn py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-2 transition"><span>🎧</span> Equipe Técnica / Apoio</button>
+          </div>
+        </div>
+
+
+        <button id="quickDrawBackstageBtn" class="edit-only mt-auto py-2 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>✎ Desenhar Rota de Backstage</span>
+        </button>
+      </div>
+    </aside>
+
+
+    <!-- Área Central -->
+    <main class="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden relative bg-[#090c12]">
+
+
+      <div id="playbackBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur border border-amber-400/40 rounded-full px-4 py-1.5 shadow-xl flex items-center gap-2 max-w-[90%]">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span id="playbackSceneTitle" class="text-xs sm:text-sm font-semibold text-amber-200 truncate"></span>
+        <span id="playbackSceneDesc" class="text-xs text-slate-300 truncate hidden sm:inline"></span>
+      </div>
+
+
+      <div id="cuesBar" class="w-full max-w-4xl flex items-center justify-between gap-2 mb-1 px-1 text-[11px] min-h-[20px]">
+        <span id="activeSceneHeading" class="font-semibold text-slate-300 truncate"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="activeLightCueBadge" class="hidden px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300"></span>
+          <span id="activeSoundCueBadge" class="hidden px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300"></span>
+        </div>
+      </div>
+
+
+      <div id="stageWrapper" class="w-full max-w-4xl flex flex-col gap-1.5 select-none">
+
+
+        <div id="theaterBoard" class="relative w-full aspect-[16/10] sm:aspect-[18/10] rounded-xl border border-slate-800 backstage-pattern shadow-2xl shadow-black/80 overflow-hidden touch-none">
+
+
+          <div class="pointer-events-none absolute top-1 inset-x-0 text-center text-[9px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-cyan-300/60">
+            Bastidores / Backstage (Atrás da Rotunda)
+          </div>
+
+
+          <div class="pointer-events-none absolute left-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
+            <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl] rotate-180">Coxia Esquerda</span>
+          </div>
+
+
+          <div class="pointer-events-none absolute right-1.5 top-[16%] bottom-[2%] w-6 flex items-center justify-center">
+            <span class="text-[8px] sm:text-[10px] font-semibold tracking-widest uppercase text-slate-400/60 [writing-mode:vertical-rl]">Coxia Direita</span>
+          </div>
+
+
+          <div id="stageSurface" class="absolute left-[9%] right-[9%] top-[15%] bottom-[2%] stage-floor rounded-lg border-2 border-amber-500/40 overflow-hidden">
+            <div id="lightingOverlay" class="pointer-events-none absolute inset-0 lighting-transition light-warm"></div>
+            <div id="gridOverlay" class="pointer-events-none absolute inset-0" style="background-image: linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px); background-size: 10% 10%;"></div>
+
+
+            <div id="zonesOverlay" class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Fundo<br>Esquerda</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Fundo<br>Centro</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Fundo<br>Direita</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Meio<br>Esquerda</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Meio<br>Centro</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Meio<br>Direita</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Frente<br>Esquerda</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Frente<br>Centro</span></div>
+              <div class="border border-slate-500/20 flex items-center justify-center p-1"><span class="text-[8px] sm:text-[10px] font-medium text-slate-400/50 text-center leading-tight">Frente<br>Direita</span></div>
+            </div>
+
+
+            <div class="pointer-events-none absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
+          </div>
+
+
+          <svg id="pathsSvg" viewBox="0 0 180 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-15"></svg>
+          <div id="backstageLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+          <div id="propsLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+          <div id="charsLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
+        </div>
+
+
+        <div class="w-full py-1.5 rounded-b-xl bg-gradient-to-b from-slate-800/80 to-slate-950 border border-slate-800 text-center">
+          <span class="text-[10px] sm:text-xs font-semibold tracking-[0.25em] uppercase text-amber-300/80">Plateia / Público</span>
+        </div>
+
+
+        <div class="flex xl:hidden items-center justify-center gap-2 pt-0.5 flex-wrap">
+          <button id="toggleZonesBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">Zonas</button>
+          <button id="toggleGridBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">Grade</button>
+          <button id="togglePathsBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-emerald-300 border border-slate-700">Trajetos</button>
+        </div>
+      </div>
+    </main>
+
+
+    <!-- Painel Direito: Inspetor -->
+    <aside id="inspectorPanel" class="w-full lg:w-72 shrink-0 bg-slate-900/80 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto max-h-[28vh] lg:max-h-none">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Propriedades</h2>
+        <span id="inspectorTypeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Nenhum</span>
+      </div>
+
+
+      <div id="inspectorEmpty" class="flex-1 flex flex-col items-center justify-center text-center py-6 px-2 text-slate-500">
+        <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+        <p class="text-xs">Clique em um <strong class="text-slate-400">personagem</strong>, <strong class="text-slate-400">objeto</strong> ou item de <strong class="text-slate-400">backstage</strong> para ver ou editar.</p>
+      </div>
+
+
+      <div id="charInspector" class="hidden flex flex-col gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nome do Personagem</label>
+          <input id="editCharName" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Sigla</label>
+            <input id="editCharInitials" type="text" maxlength="3" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs uppercase text-slate-100 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Cor</label>
+            <input id="editCharColor" type="color" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+          </div>
+        </div>
+
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800 cursor-pointer">
+          <span class="text-xs text-slate-300">Em cena nesta cena</span>
+          <input id="editCharVisible" type="checkbox" class="accent-amber-400 w-4 h-4" />
+        </label>
+
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">Direção do Olhar</label>
+            <span id="editCharAngleLabel" class="text-[11px] font-semibold text-amber-300">180°</span>
+          </div>
+          <input id="editCharAngle" type="range" min="0" max="359" value="180" class="w-full accent-amber-400" />
+          <div class="grid grid-cols-4 gap-1 mt-1.5">
+            <button data-angle="0" class="quick-angle-btn edit-only py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">↑ Fundo</button>
+            <button data-angle="90" class="quick-angle-btn edit-only py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">→ Dir.</button>
+            <button data-angle="180" class="quick-angle-btn edit-only py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">↓ Frente</button>
+            <button data-angle="270" class="quick-angle-btn edit-only py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">← Esq.</button>
+          </div>
+        </div>
+
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nota / Ação nesta Cena</label>
+          <textarea id="editCharNote" rows="3" placeholder="Ex: Entra pela coxia esquerda..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        </div>
+
+
+        <button id="drawForSelectedBtn" class="edit-only py-1.5 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">✎ Desenhar Trajeto Deste</button>
+        <button id="deleteCharBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Personagem</button>
+      </div>
+
+
+      <div id="propInspector" class="hidden flex flex-col gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Rótulo do Objeto</label>
+          <input id="editPropLabel" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+        </div>
+
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">Rotação</label>
+            <span id="editPropAngleLabel" class="text-[11px] font-semibold text-amber-300">0°</span>
+          </div>
+          <input id="editPropAngle" type="range" min="0" max="359" value="0" class="w-full accent-amber-400" />
+        </div>
+
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] text-slate-400">Tamanho</label>
+            <span id="editPropScaleLabel" class="text-[11px] font-semibold text-amber-300">100%</span>
+          </div>
+          <input id="editPropScale" type="range" min="50" max="200" step="5" value="100" class="w-full accent-amber-400" />
+        </div>
+
+
+        <button id="drawForPropBtn" class="edit-only py-1.5 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">✎ Desenhar Trajeto do Objeto</button>
+        <button id="deletePropBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Objeto</button>
+      </div>
+
+
+      <div id="bsInspector" class="hidden flex flex-col gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Rótulo do Item Técnico</label>
+          <input id="editBsLabel" type="text" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Anotação de Bastidor</label>
+          <textarea id="editBsNote" rows="3" placeholder="Ex: Deixar adereço pronto antes da Cena 2..." class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 resize-none"></textarea>
+        </div>
+        <button id="deleteBsBtn" class="edit-only py-1.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition">Remover Item de Backstage</button>
+      </div>
+    </aside>
+  </div>
+
+
+  <!-- Modal Compartilhar Simplificado (1 clique) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-100">Compartilhar Espetáculo</h3>
+        <button id="closeShareModalBtn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+      </div>
+
+
+      <div class="p-4 flex flex-col gap-3.5 text-xs">
+        <p class="text-slate-300 leading-relaxed">
+          Gere um único link para enviar ao elenco e equipe. Tudo o que você mudar depois aparecerá automaticamente para quem abrir esse link.
+        </p>
+
+
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+          <div>
+            <div class="font-semibold text-slate-200">Apenas visualização (Elenco)</div>
+            <div class="text-[11px] text-slate-400">Quem abrir pode ver e animar, sem alterar nada.</div>
+          </div>
+          <input id="shareReadOnlyCheck" type="checkbox" checked class="accent-indigo-400 w-4 h-4 shrink-0" />
+        </label>
+
+
+        <!-- Botão inicial (antes de gerar link online) -->
+        <button id="generateShareLinkBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+          <span>🔗 Gerar e Copiar Link</span>
+        </button>
+
+
+        <!-- Caixa com link pronto -->
+        <div id="readyLinkBox" class="hidden flex flex-col gap-2">
+          <div class="flex gap-1.5">
+            <input id="shareLinkInput" type="text" readonly class="flex-1 rounded-lg bg-slate-950 border border-emerald-500/40 px-2.5 py-2 text-[11px] text-emerald-200" />
+            <button id="copyShareLinkBtn" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shrink-0 transition">Copiar</button>
+          </div>
+          <p id="shareStatusMsg" class="text-[11px] text-emerald-300"></p>
+        </div>
+
+
+        <!-- Aviso discreto apenas se o usuário abriu direto do computador (file://) -->
+        <div id="fileProtocolWarning" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
+          <strong>Dica:</strong> Este arquivo está aberto direto do seu computador. Para que o link funcione no celular de outras pessoas, coloque este arquivo HTML online primeiro (ex.: arrastando para <strong>tiiny.host</strong> ou <strong>app.netlify.com/drop</strong>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-slate-100 text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+
+  <script>
+    const STORAGE_KEY = 'simulador_palco_teatro_v2';
+    const CLOUD_API = 'https://jsonblob.com/api/jsonBlob';
+    const CLIENT_ID = `cli_${Math.random().toString(36).slice(2, 10)}`;
+
+
+    const PROP_TEMPLATES = {
+      mesa: { label: 'Mesa', w: 86, h: 46, color: '#6b4f3a' },
+      cadeira: { label: 'Cadeira', w: 36, h: 36, color: '#7c5c43' },
+      sofa: { label: 'Sofá', w: 108, h: 42, color: '#4f5d75' },
+      cama: { label: 'Cama', w: 96, h: 58, color: '#584b6b' },
+      porta: { label: 'Porta', w: 68, h: 16, color: '#9a6b44' },
+      praticavel: { label: 'Praticável', w: 120, h: 70, color: '#334155' },
+      escada: { label: 'Escada', w: 46, h: 72, color: '#64748b' },
+      arvore: { label: 'Árvore', w: 52, h: 52, color: '#2d6a4f' },
+      microfone: { label: 'Microfone', w: 30, h: 30, color: '#475569' },
+      foco: { label: 'Foco Luz', w: 110, h: 110, color: '#fbbf24', isSpot: true }
+    };
+
+
+    const BACKSTAGE_TEMPLATES = {
+      contrarregra: { label: 'Contrarregra', icon: '🧰', color: '#0e7490' },
+      figurino: { label: 'Troca Rápida', icon: '👗', color: '#7e22ce' },
+      equipamento: { label: 'Som/Luz', icon: '🎛', color: '#1d4ed8' },
+      equipe: { label: 'Equipe Téc.', icon: '🎧', color: '#047857' }
+    };
+
+
+    const LIGHT_LABELS = {
+      warm: 'Âmbar Teatral',
+      bright: 'Luz Geral',
+      cool: 'Noturno / Frio',
+      dim: 'Meia-Luz',
+      dramatic: 'Foco Central',
+      red: 'Tensão / Carmesim',
+      blackout: 'Blackout'
+    };
+
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+
+    function getBlankState() {
+      return {
+        projectTitle: 'Novo Espetáculo',
+        showZones: true,
+        showGrid: true,
+        showPaths: true,
+        currentSceneIndex: 0,
+        characters: [],
+        scenes: [
+          {
+            id: uid('scene'),
+            name: 'Cena 1',
+            duration: '',
+            lightPreset: 'warm',
+            lightCue: '',
+            soundCue: '',
+            description: '',
+            positions: {},
+            props: [],
+            backstage: [],
+            paths: {}
+          }
+        ]
+      };
+    }
+
+
+    function getDefaultState() {
+      const c1 = uid('char');
+      const c2 = uid('char');
+      const p1 = uid('prop');
+      const b1 = uid('bs');
+
+
+      return {
+        projectTitle: 'Meu Espetáculo',
+        showZones: true,
+        showGrid: true,
+        showPaths: true,
+        currentSceneIndex: 0,
+        characters: [
+          { id: c1, name: 'Ana', initials: 'AN', color: '#f59e0b' },
+          { id: c2, name: 'Lucas', initials: 'LU', color: '#38bdf8' }
+        ],
+        scenes: [
+          {
+            id: uid('scene'),
+            name: 'Cena 1 - Encontro',
+            duration: '3 min',
+            lightPreset: 'warm',
+            lightCue: 'LX 01 - Geral 70%',
+            soundCue: 'SQ 01 - Piano suave',
+            description: 'Ana entra pela coxia esquerda com trajeto marcado até o centro.',
+            positions: {
+              [c1]: { x: 16, y: 58, angle: 90, visible: true, note: 'Entra devagar pela coxia esquerda.' },
+              [c2]: { x: 64, y: 46, angle: 235, visible: true, note: 'Aguarda perto da mesa.' }
+            },
+            props: [
+              { id: p1, type: 'mesa', label: 'Mesa', x: 50, y: 52, angle: 0, scale: 1 }
+            ],
+            backstage: [
+              { id: b1, type: 'contrarregra', label: 'Contrarregra', x: 5, y: 50, note: 'Deixar carta pronta.' }
+            ],
+            paths: {
+              [c1]: {
+                style: 'dashed',
+                color: '#f59e0b',
+                points: [{ x: 16, y: 58 }, { x: 28, y: 60 }, { x: 38, y: 54 }]
+              }
+            }
+          }
+        ]
+      };
+    }
+
+
+    function normalizeState(raw) {
+      const s = raw && typeof raw === 'object' ? raw : getDefaultState();
+      if (!s.projectTitle) s.projectTitle = 'Meu Espetáculo';
+      if (typeof s.showZones !== 'boolean') s.showZones = true;
+      if (typeof s.showGrid !== 'boolean') s.showGrid = true;
+      if (typeof s.showPaths !== 'boolean') s.showPaths = true;
+      if (!Array.isArray(s.characters)) s.characters = [];
+      if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = getBlankState().scenes;
+      s.scenes.forEach((sc, i) => {
+        if (!sc.id) sc.id = uid('scene');
+        if (!sc.name) sc.name = `Cena ${i + 1}`;
+        if (!sc.lightPreset) sc.lightPreset = 'warm';
+        if (sc.duration == null) sc.duration = '';
+        if (sc.lightCue == null) sc.lightCue = '';
+        if (sc.soundCue == null) sc.soundCue = '';
+        if (!sc.positions) sc.positions = {};
+        if (!Array.isArray(sc.props)) sc.props = [];
+        if (!Array.isArray(sc.backstage)) sc.backstage = [];
+        if (!sc.paths) sc.paths = {};
+        sc.props.forEach(p => { if (!p.scale) p.scale = 1; });
+        Object.values(sc.positions).forEach(pos => {
+          if (typeof pos.visible !== 'boolean') pos.visible = true;
+        });
+      });
+      if (typeof s.currentSceneIndex !== 'number' || s.currentSceneIndex >= s.scenes.length || s.currentSceneIndex < 0) {
+        s.currentSceneIndex = 0;
+      }
+      return s;
+    }
+
+
+    let state = loadLocalState();
+    let undoStack = [];
+    let selected = null;
+    let drawMode = false;
+    let isDrawing = false;
+    let activeDrawTarget = null;
+    let dragging = null;
+    let isPlaying = false;
+    let playTimer = null;
+    let readOnlyMode = false;
+
+
+    // Sincronização Automática na Nuvem (Zero configuração)
+    let cloudId = null;
+    let lastCloudTimestamp = 0;
+    let cloudPushTimer = null;
+    let cloudPollTimer = null;
+
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+
+    function pushUndo() {
+      if (readOnlyMode) return;
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 30) undoStack.shift();
+      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+    }
+
+
+    function performUndo() {
+      if (!undoStack.length || readOnlyMode) return;
+      state = normalizeState(JSON.parse(undoStack.pop()));
+      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      saveState();
+      renderAll();
+      showToast('Ação desfeita.');
+    }
+
+
+    function saveState(opts = {}) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('saveStatus');
+        el.textContent = cloudId ? 'Atualizando link...' : 'Salvo agora';
+        clearTimeout(saveState._t);
+        saveState._t = setTimeout(() => {
+          el.textContent = cloudId ? 'Sincronizado no link' : 'Salvo automaticamente';
+        }, 1200);
+      } catch (e) {}
+
+
+      if (cloudId && !opts.fromRemote && !readOnlyMode) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(pushToCloud, 700);
+      }
+    }
+
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('opacity-0'), 2500);
+    }
+
+
+    function getCurrentScene() {
+      if (!state.scenes.length) {
+        state.scenes.push(getBlankState().scenes[0]);
+        state.currentSceneIndex = 0;
+      }
+      return state.scenes[state.currentSceneIndex];
+    }
+
+
+    function stopPlayback() {
+      if (!isPlaying) return;
+      isPlaying = false;
+      clearInterval(playTimer);
+      document.getElementById('playIcon').classList.remove('hidden');
+      document.getElementById('pauseIcon').classList.add('hidden');
+      document.getElementById('playBtnText').textContent = 'Reproduzir';
+      document.getElementById('playbackBanner').classList.add('hidden');
+    }
+
+
+    // ==================== SINCRONIZAÇÃO AUTOMÁTICA POR LINK ====================
+    function getBaseUrl() {
+      return window.location.href.split('#')[0].split('?')[0];
+    }
+
+
+    function buildShareUrl() {
+      const ro = document.getElementById('shareReadOnlyCheck').checked;
+      return `${getBaseUrl()}#id=${encodeURIComponent(cloudId)}${ro ? '&ver=1' : ''}`;
+    }
+
+
+    function markOnlineActive() {
+      document.getElementById('liveBadge').classList.remove('hidden');
+      document.getElementById('liveBadge').classList.add('flex');
+      document.getElementById('saveStatus').textContent = 'Sincronizado no link';
+      startCloudPolling();
+    }
+
+
+    async function createCloudRoom() {
+      const payload = { state, updatedBy: CLIENT_ID, updatedAt: Date.now() };
+      const res = await fetch(CLOUD_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Falha ao criar link online');
+      let id = res.headers.get('x-jsonblob');
+      if (!id) {
+        const loc = res.headers.get('location') || '';
+        const parts = loc.split('/').filter(Boolean);
+        id = parts[parts.length - 1];
+      }
+      if (!id) throw new Error('ID não retornado');
+      cloudId = id;
+      lastCloudTimestamp = payload.updatedAt;
+      history.replaceState(null, '', `#id=${encodeURIComponent(cloudId)}`);
+      markOnlineActive();
+      return id;
+    }
+
+
+    async function pushToCloud() {
+      if (!cloudId || readOnlyMode) return;
+      const now = Date.now();
+      try {
+        const res = await fetch(`${CLOUD_API}/${encodeURIComponent(cloudId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ state, updatedBy: CLIENT_ID, updatedAt: now })
+        });
+        if (res.ok) {
+          lastCloudTimestamp = now;
+          document.getElementById('saveStatus').textContent = 'Sincronizado no link';
+        }
+      } catch (e) {
+        document.getElementById('saveStatus').textContent = 'Sem conexão (salvo local)';
+      }
+    }
+
+
+    async function fetchFromCloud(isInitial = false) {
+      if (!cloudId) return;
+      // Evita sobrescrever enquanto o usuário digita ou arrasta algo
+      if (!isInitial && (dragging || isDrawing || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName))) {
+        return;
+      }
+      try {
+        const res = await fetch(`${CLOUD_API}/${encodeURIComponent(cloudId)}`, {
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.state) return;
+
+
+        if (isInitial || (data.updatedAt > lastCloudTimestamp && data.updatedBy !== CLIENT_ID)) {
+          lastCloudTimestamp = data.updatedAt || Date.now();
+          const prevScene = state.currentSceneIndex;
+          state = normalizeState(data.state);
+          if (!isInitial && prevScene < state.scenes.length) {
+            state.currentSceneIndex = prevScene;
+          }
+          saveState({ fromRemote: true });
+          renderAll();
+          if (!isInitial) showToast('Atualização recebida!');
+        }
+      } catch (e) {}
+    }
+
+
+    function startCloudPolling() {
+      clearInterval(cloudPollTimer);
+      cloudPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') fetchFromCloud(false);
+      }, 5000);
+    }
+
+
+    // Fallback compactado na URL (caso esteja sem internet na hora de gerar)
+    function bytesToBase64Url(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function base64UrlToBytes(str) {
+      const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+    async function encodeFallbackUrl() {
+      const bytes = new TextEncoder().encode(JSON.stringify(state));
+      const ro = document.getElementById('shareReadOnlyCheck').checked;
+      if (typeof CompressionStream !== 'undefined') {
+        const cs = new CompressionStream('gzip');
+        const w = cs.writable.getWriter();
+        w.write(bytes); w.close();
+        const comp = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return `${getBaseUrl()}#p=g:${bytesToBase64Url(comp)}${ro ? '&ver=1' : ''}`;
+      }
+      return `${getBaseUrl()}#p=r:${bytesToBase64Url(bytes)}${ro ? '&ver=1' : ''}`;
+    }
+    async function decodeFallbackUrl(encoded) {
+      if (encoded.startsWith('g:') && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('gzip');
+        const w = ds.writable.getWriter();
+        w.write(base64UrlToBytes(encoded.slice(2))); w.close();
+        return normalizeState(JSON.parse(await new Response(ds.readable).text()));
+      }
+      const raw = encoded.startsWith('r:') ? encoded.slice(2) : encoded;
+      return normalizeState(JSON.parse(new TextDecoder().decode(base64UrlToBytes(raw))));
+    }
+
+
+    function setReadOnlyMode(enabled) {
+      readOnlyMode = enabled;
+      document.getElementById('readOnlyBanner').classList.toggle('hidden', !readOnlyMode);
+      document.querySelectorAll('.edit-only').forEach(el => el.classList.toggle('hidden', readOnlyMode));
+      const inputs = [
+        'projectTitleInput', 'editSceneName', 'editSceneDuration', 'editSceneLightPreset',
+        'editSceneLightCue', 'editSceneSoundCue', 'sceneDescInput',
+        'editCharName', 'editCharInitials', 'editCharColor', 'editCharVisible', 'editCharAngle', 'editCharNote',
+        'editPropLabel', 'editPropAngle', 'editPropScale', 'editBsLabel', 'editBsNote'
+      ];
+      inputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = readOnlyMode;
+      });
+      if (readOnlyMode) setDrawMode(false);
+    }
+
+
+    async function initFromUrl() {
+      const hashStr = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+      const params = new URLSearchParams(hashStr || window.location.search);
+
+
+      if (params.get('ver') === '1' || params.get('view') === '1') {
+        setReadOnlyMode(true);
+      }
+
+
+      const id = params.get('id');
+      const snap = params.get('p');
+
+
+      if (id) {
+        cloudId = id;
+        markOnlineActive();
+        await fetchFromCloud(true);
+        showToast('Espetáculo sincronizado carregado!');
+      } else if (snap) {
+        try {
+          state = await decodeFallbackUrl(snap);
+          renderAll();
+          showToast('Espetáculo carregado pelo link!');
+        } catch (e) {}
+      }
+    }
+
+
+    // ==================== MODAL COMPARTILHAR ====================
+    function updateShareModalUI() {
+      document.getElementById('fileProtocolWarning').classList.toggle('hidden', window.location.protocol !== 'file:');
+      if (cloudId) {
+        document.getElementById('generateShareLinkBtn').classList.add('hidden');
+        document.getElementById('readyLinkBox').classList.remove('hidden');
+        document.getElementById('shareLinkInput').value = buildShareUrl();
+        document.getElementById('shareStatusMsg').textContent = '✓ Link ativo! Qualquer alteração feita aqui atualiza automaticamente para quem abrir.';
+      } else {
+        document.getElementById('generateShareLinkBtn').classList.remove('hidden');
+        document.getElementById('readyLinkBox').classList.add('hidden');
+      }
+    }
+
+
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      document.getElementById('shareModal').classList.remove('hidden');
+      updateShareModalUI();
+    });
+    document.getElementById('closeShareModalBtn').addEventListener('click', () => {
+      document.getElementById('shareModal').classList.add('hidden');
+    });
+    document.getElementById('shareReadOnlyCheck').addEventListener('change', () => {
+      if (cloudId) document.getElementById('shareLinkInput').value = buildShareUrl();
+    });
+
+
+    document.getElementById('generateShareLinkBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('generateShareLinkBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Gerando link...</span>';
+      try {
+        await createCloudRoom();
+        updateShareModalUI();
+        const url = document.getElementById('shareLinkInput').value;
+        await navigator.clipboard.writeText(url).catch(() => {});
+        showToast('Link gerado e copiado!');
+      } catch (e) {
+        // Fallback offline se a rede bloquear a API
+        const fallbackUrl = await encodeFallbackUrl();
+        document.getElementById('generateShareLinkBtn').classList.add('hidden');
+        document.getElementById('readyLinkBox').classList.remove('hidden');
+        document.getElementById('shareLinkInput').value = fallbackUrl;
+        document.getElementById('shareStatusMsg').textContent = 'Link gerado no modo offline (para novas alterações, gere novamente).';
+        await navigator.clipboard.writeText(fallbackUrl).catch(() => {});
+        showToast('Link copiado!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔗 Gerar e Copiar Link</span>';
+      }
+    });
+
+
+    document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
+      const val = document.getElementById('shareLinkInput').value;
+      if (!val) return;
+      await navigator.clipboard.writeText(val).catch(() => {});
+      showToast('Link copiado!');
+    });
+
+
+    document.getElementById('exitReadOnlyBtn').addEventListener('click', () => {
+      setReadOnlyMode(false);
+      renderAll();
+      showToast('Modo de edição ativado.');
+    });
+
+
+    // ==================== TABS ====================
+    const tabs = {
+      scenes: { btn: document.getElementById('tabScenesBtn'), content: document.getElementById('tabScenesContent') },
+      cast: { btn: document.getElementById('tabCastBtn'), content: document.getElementById('tabCastContent') },
+      backstage: { btn: document.getElementById('tabBackstageBtn'), content: document.getElementById('tabBackstageContent') }
+    };
+    function switchTab(name) {
+      Object.entries(tabs).forEach(([k, v]) => {
+        const active = k === name;
+        v.content.classList.toggle('hidden', !active);
+        v.btn.classList.toggle('border-amber-400', active);
+        v.btn.classList.toggle('text-amber-300', active);
+        v.btn.classList.toggle('bg-slate-800/40', active);
+        v.btn.classList.toggle('border-transparent', !active);
+        v.btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+    tabs.scenes.btn.addEventListener('click', () => switchTab('scenes'));
+    tabs.cast.btn.addEventListener('click', () => switchTab('cast'));
+    tabs.backstage.btn.addEventListener('click', () => switchTab('backstage'));
+
+
+    // ==================== RENDERIZAÇÃO ====================
+    function renderAll() {
+      const scene = getCurrentScene();
+      document.getElementById('projectTitleInput').value = state.projectTitle || 'Meu Espetáculo';
+      document.title = `${state.projectTitle || 'Simulador de Palco'} — Marcação Cênica`;
+
+
+      document.getElementById('zonesOverlay').classList.toggle('hidden', !state.showZones);
+      document.getElementById('gridOverlay').classList.toggle('hidden', !state.showGrid);
+      document.getElementById('pathsSvg').classList.toggle('hidden', !state.showPaths);
+
+
+      document.getElementById('toggleZonesBtn').classList.toggle('bg-slate-700', state.showZones);
+      document.getElementById('toggleGridBtn').classList.toggle('bg-slate-700', state.showGrid);
+      document.getElementById('togglePathsBtn').classList.toggle('bg-slate-700', state.showPaths);
+
+
+      document.getElementById('lightingOverlay').className = `pointer-events-none absolute inset-0 lighting-transition light-${scene.lightPreset || 'warm'}`;
+      document.getElementById('activeSceneHeading').textContent = `${scene.name}${scene.duration ? ` • ${scene.duration}` : ''}`;
+
+
+      const lxBadge = document.getElementById('activeLightCueBadge');
+      const sqBadge = document.getElementById('activeSoundCueBadge');
+      if (scene.lightCue) { lxBadge.textContent = `💡 ${scene.lightCue}`; lxBadge.classList.remove('hidden'); }
+      else lxBadge.classList.add('hidden');
+      if (scene.soundCue) { sqBadge.textContent = `🔊 ${scene.soundCue}`; sqBadge.classList.remove('hidden'); }
+      else sqBadge.classList.add('hidden');
+
+
+      document.getElementById('editSceneName').value = scene.name || '';
+      document.getElementById('editSceneDuration').value = scene.duration || '';
+      document.getElementById('editSceneLightPreset').value = scene.lightPreset || 'warm';
+      document.getElementById('editSceneLightCue').value = scene.lightCue || '';
+      document.getElementById('editSceneSoundCue').value = scene.soundCue || '';
+      document.getElementById('sceneDescInput').value = scene.description || '';
+
+
+      renderScenesList();
+      renderCastList();
+      renderBoard(scene);
+      renderPaths(scene);
+      renderDrawTargetOptions(scene);
+      renderInspector();
+    }
+
+
+    function renderScenesList() {
+      const list = document.getElementById('scenesList');
+      list.innerHTML = '';
+      state.scenes.forEach((sc, idx) => {
+        const active = idx === state.currentSceneIndex;
+        const item = document.createElement('div');
+        item.className = `p-2 rounded-lg border cursor-pointer flex items-center justify-between gap-1.5 transition ${active ? 'bg-amber-500/15 border-amber-400/50 text-amber-100' : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-300'}`;
+        item.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${sc.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">
+              ${LIGHT_LABELS[sc.lightPreset || 'warm']}${sc.duration ? ` · ${sc.duration}` : ''} · ${Object.keys(sc.paths || {}).length} trajeto(s)
+            </div>
+          </div>
+          ${!readOnlyMode ? `
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button class="move-up-btn text-slate-500 hover:text-amber-300 text-[10px] px-1 ${idx === 0 ? 'opacity-25 pointer-events-none' : ''}" title="Subir">▲</button>
+              <button class="move-down-btn text-slate-500 hover:text-amber-300 text-[10px] px-1 ${idx === state.scenes.length - 1 ? 'opacity-25 pointer-events-none' : ''}" title="Descer">▼</button>
+              ${state.scenes.length > 1 ? `<button class="del-scene-btn text-slate-500 hover:text-rose-400 text-xs px-1" title="Excluir">✕</button>` : ''}
+            </div>
+          ` : ''}
+        `;
+
+
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          state.currentSceneIndex = idx;
+          saveState({ fromRemote: true });
+          renderAll();
+        });
+
+
+        item.querySelector('.move-up-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (idx === 0) return;
+          pushUndo();
+          [state.scenes[idx - 1], state.scenes[idx]] = [state.scenes[idx], state.scenes[idx - 1]];
+          if (state.currentSceneIndex === idx) state.currentSceneIndex = idx - 1;
+          else if (state.currentSceneIndex === idx - 1) state.currentSceneIndex = idx;
+          saveState(); renderAll();
+        });
+
+
+        item.querySelector('.move-down-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (idx === state.scenes.length - 1) return;
+          pushUndo();
+          [state.scenes[idx + 1], state.scenes[idx]] = [state.scenes[idx], state.scenes[idx + 1]];
+          if (state.currentSceneIndex === idx) state.currentSceneIndex = idx + 1;
+          else if (state.currentSceneIndex === idx + 1) state.currentSceneIndex = idx;
+          saveState(); renderAll();
+        });
+
+
+        item.querySelector('.del-scene-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pushUndo();
+          state.scenes.splice(idx, 1);
+          if (state.currentSceneIndex >= state.scenes.length) state.currentSceneIndex = state.scenes.length - 1;
+          saveState(); renderAll();
+        });
+
+
+        list.appendChild(item);
+      });
+    }
+
+
+    function renderCastList() {
+      const list = document.getElementById('charList');
+      const scene = getCurrentScene();
+      list.innerHTML = '';
+      if (!state.characters.length) {
+        list.innerHTML = '<p class="text-[11px] text-slate-500 italic py-1">Nenhum personagem adicionado.</p>';
+        return;
+      }
+      state.characters.forEach((c) => {
+        if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+        const vis = scene.positions[c.id].visible !== false;
+        const row = document.createElement('div');
+        const isSel = selected && selected.type === 'char' && selected.id === c.id;
+        row.className = `p-1.5 rounded-lg border flex items-center gap-2 cursor-pointer transition ${isSel ? 'bg-slate-800 border-amber-400/60' : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'} ${vis ? '' : 'opacity-50'}`;
+        row.innerHTML = `
+          <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-950 shrink-0" style="background:${c.color}">${c.initials}</div>
+          <span class="text-xs text-slate-200 truncate flex-1">${c.name}</span>
+          <button class="toggle-vis-btn text-xs px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 text-slate-300" title="${vis ? 'Ocultar nesta cena' : 'Colocar em cena'}">${vis ? '👁' : '🚫'}</button>
+        `;
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.toggle-vis-btn')) return;
+          selected = { type: 'char', id: c.id };
+          renderAll();
+        });
+        row.querySelector('.toggle-vis-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (readOnlyMode) return;
+          pushUndo();
+          scene.positions[c.id].visible = !vis;
+          saveState(); renderAll();
+        });
+        list.appendChild(row);
+      });
+    }
+
+
+    function renderBoard(scene) {
+      const bsLayer = document.getElementById('backstageLayer');
+      const propsLayer = document.getElementById('propsLayer');
+      const charsLayer = document.getElementById('charsLayer');
+      bsLayer.innerHTML = '';
+      propsLayer.innerHTML = '';
+      charsLayer.innerHTML = '';
+
+
+      (scene.backstage || []).forEach((b) => {
+        const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
+        const isSel = selected && selected.type === 'bs' && selected.id === b.id;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-md border text-[10px] font-semibold flex items-center gap-1 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-cyan-400' : ''}`;
+        el.style.left = `${b.x}%`;
+        el.style.top = `${b.y}%`;
+        el.style.backgroundColor = `${tpl.color}dd`;
+        el.style.borderColor = 'rgba(255,255,255,0.25)';
+        el.innerHTML = `<span>${tpl.icon}</span><span class="whitespace-nowrap">${b.label}</span>`;
+        attachDrag(el, 'bs', b.id);
+        bsLayer.appendChild(el);
+      });
+
+
+      (scene.props || []).forEach((p) => {
+        const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
+        const scale = p.scale || 1;
+        const isSel = selected && selected.type === 'prop' && selected.id === p.id;
+        const el = document.createElement('div');
+        el.id = `prop_${p.id}`;
+        if (tpl.isSpot) {
+          el.className = `pointer-events-auto absolute rounded-full border border-dashed border-amber-300/60 flex items-center justify-center text-[10px] font-semibold text-amber-200/90 ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-300' : ''}`;
+          el.style.background = 'radial-gradient(circle, rgba(251,191,36,0.38) 0%, rgba(251,191,36,0.06) 70%, transparent 100%)';
+        } else {
+          el.className = `pointer-events-auto absolute rounded-md border border-white/20 flex items-center justify-center text-[10px] font-semibold text-white/90 shadow-lg ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isSel ? 'ring-2 ring-amber-400' : ''}`;
+          el.style.backgroundColor = tpl.color;
+        }
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.style.width = `${tpl.w * scale}px`;
+        el.style.height = `${tpl.h * scale}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${p.angle || 0}deg)`;
+        el.textContent = p.label;
+        attachDrag(el, 'prop', p.id);
+        propsLayer.appendChild(el);
+      });
+
+
+      state.characters.forEach((c) => {
+        if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+        const pos = scene.positions[c.id];
+        if (pos.visible === false) return;
+        const isSel = selected && selected.type === 'char' && selected.id === c.id;
+        const el = document.createElement('div');
+        el.id = `token_${c.id}`;
+        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${readOnlyMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} token-transition`;
+        el.style.left = `${pos.x}%`;
+        el.style.top = `${pos.y}%`;
+        el.innerHTML = `
+          <div class="relative w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-slate-950 shadow-xl border-2 ${isSel ? 'border-white ring-2 ring-amber-400' : 'border-slate-900'}" style="background:${c.color}">
+            <div class="facing-indicator facing-transition pointer-events-none absolute inset-0" style="transform: rotate(${pos.angle}deg)">
+              <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[7px] border-b-white drop-shadow"></div>
+            </div>
+            <span>${c.initials}</span>
+          </div>
+          <span class="mt-0.5 px-1.5 rounded bg-slate-950/85 text-[10px] font-medium text-slate-100 whitespace-nowrap">${c.name}</span>
+        `;
+        attachDrag(el, 'char', c.id);
+        charsLayer.appendChild(el);
+      });
+    }
+
+
+    function renderPaths(scene) {
+      const svg = document.getElementById('pathsSvg');
+      svg.innerHTML = '';
+      if (!scene.paths) scene.paths = {};
+
+
+      Object.entries(scene.paths).forEach(([targetId, pathData]) => {
+        if (!pathData || !pathData.points || pathData.points.length < 2) return;
+        if (scene.positions[targetId] && scene.positions[targetId].visible === false) return;
+
+
+        const color = pathData.color || '#10b981';
+        const d = pathData.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${(pt.x * 1.8).toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        poly.setAttribute('d', d);
+        poly.setAttribute('fill', 'none');
+        poly.setAttribute('stroke', color);
+        poly.setAttribute('stroke-width', '0.9');
+        poly.setAttribute('stroke-linecap', 'round');
+        poly.setAttribute('stroke-linejoin', 'round');
+        if (pathData.style === 'dashed') poly.setAttribute('stroke-dasharray', '3 2');
+        if (pathData.style === 'dotted') poly.setAttribute('stroke-dasharray', '0.8 2');
+        svg.appendChild(poly);
+
+
+        const p2 = pathData.points[pathData.points.length - 1];
+        const p1 = pathData.points[pathData.points.length - 2];
+        const x2 = p2.x * 1.8, y2 = p2.y, x1 = p1.x * 1.8, y1 = p1.y;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const size = 2.6;
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        arrow.setAttribute('points', `${x2},${y2} ${x2 - size * Math.cos(ang - 0.55)},${y2 - size * Math.sin(ang - 0.55)} ${x2 - size * Math.cos(ang + 0.55)},${y2 - size * Math.sin(ang + 0.55)}`);
+        arrow.setAttribute('fill', color);
+        svg.appendChild(arrow);
+      });
+    }
+
+
+    function renderDrawTargetOptions(scene) {
+      const sel = document.getElementById('drawTargetSelect');
+      const prev = sel.value || activeDrawTarget;
+      sel.innerHTML = '';
+      state.characters.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id; opt.textContent = `👤 ${c.name}`;
+        sel.appendChild(opt);
+      });
+      (scene.props || []).forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id; opt.textContent = `📦 ${p.label}`;
+        sel.appendChild(opt);
+      });
+      const bsOpt = document.createElement('option');
+      bsOpt.value = 'backstage_route'; bsOpt.textContent = '🛠 Rota de Backstage';
+      sel.appendChild(bsOpt);
+
+
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      activeDrawTarget = sel.value;
+    }
+
+
+    function getTargetColor(targetId) {
+      const ch = state.characters.find(c => c.id === targetId);
+      if (ch) return ch.color;
+      if (targetId === 'backstage_route') return '#22d3ee';
+      return '#10b981';
+    }
+
+
+    // ==================== DRAG & DROP ====================
+    function attachDrag(el, type, id) {
+      el.addEventListener('pointerdown', (e) => {
+        if (drawMode) return;
+        e.stopPropagation();
+        selected = { type, id };
+        renderInspector();
+        renderCastList();
+        if (readOnlyMode) return;
+
+
+        pushUndo();
+        dragging = { type, id, el, moved: false };
+        el.classList.remove('token-transition');
+        el.setPointerCapture(e.pointerId);
+      });
+
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging || dragging.id !== id) return;
+        dragging.moved = true;
+        const boardRect = document.getElementById('theaterBoard').getBoundingClientRect();
+        const x = Math.max(2, Math.min(98, ((e.clientX - boardRect.left) / boardRect.width) * 100));
+        const y = Math.max(2, Math.min(98, ((e.clientY - boardRect.top) / boardRect.height) * 100));
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        const scene = getCurrentScene();
+        if (type === 'char') { scene.positions[id].x = x; scene.positions[id].y = y; }
+        else if (type === 'prop') { const p = scene.props.find(i => i.id === id); if (p) { p.x = x; p.y = y; } }
+        else if (type === 'bs') { const b = scene.backstage.find(i => i.id === id); if (b) { b.x = x; b.y = y; } }
+      });
+
+
+      el.addEventListener('pointerup', () => {
+        if (!dragging || dragging.id !== id) return;
+        const wasMoved = dragging.moved;
+        el.classList.add('token-transition');
+        dragging = null;
+        if (!wasMoved) {
+          undoStack.pop();
+          document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        } else {
+          saveState();
+        }
+        renderAll();
+      });
+    }
+
+
+    // ==================== DESENHO DE TRAJETOS ====================
+    const theaterBoard = document.getElementById('theaterBoard');
+    theaterBoard.addEventListener('pointerdown', (e) => {
+      if (!drawMode || readOnlyMode) return;
+      pushUndo();
+      isDrawing = true;
+      const rect = theaterBoard.getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      const scene = getCurrentScene();
+      if (!scene.paths) scene.paths = {};
+      const targetId = document.getElementById('drawTargetSelect').value;
+      scene.paths[targetId] = {
+        style: document.getElementById('drawStyleSelect').value,
+        color: getTargetColor(targetId),
+        points: [{ x, y }]
+      };
+      renderPaths(scene);
+    });
+
+
+    theaterBoard.addEventListener('pointermove', (e) => {
+      if (!drawMode || !isDrawing) return;
+      const rect = theaterBoard.getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      const scene = getCurrentScene();
+      const targetId = document.getElementById('drawTargetSelect').value;
+      const pts = scene.paths[targetId]?.points;
+      if (pts) {
+        const last = pts[pts.length - 1];
+        if (Math.hypot(x - last.x, y - last.y) > 1.2) {
+          pts.push({ x, y });
+          renderPaths(scene);
+        }
+      }
+    });
+
+
+    window.addEventListener('pointerup', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        saveState();
+        renderScenesList();
+      }
+    });
+
+
+    // ==================== INSPETOR ====================
+    function renderInspector() {
+      const empty = document.getElementById('inspectorEmpty');
+      const charI = document.getElementById('charInspector');
+      const propI = document.getElementById('propInspector');
+      const bsI = document.getElementById('bsInspector');
+      const badge = document.getElementById('inspectorTypeBadge');
+
+
+      empty.classList.add('hidden');
+      charI.classList.add('hidden');
+      propI.classList.add('hidden');
+      bsI.classList.add('hidden');
+
+
+      const scene = getCurrentScene();
+      if (!selected) { empty.classList.remove('hidden'); badge.textContent = 'Nenhum'; return; }
+
+
+      if (selected.type === 'char') {
+        const c = state.characters.find(i => i.id === selected.id);
+        if (!c) { selected = null; return renderInspector(); }
+        const pos = scene.positions[c.id] || { angle: 180, visible: true, note: '' };
+        charI.classList.remove('hidden');
+        badge.textContent = 'Personagem';
+        document.getElementById('editCharName').value = c.name;
+        document.getElementById('editCharInitials').value = c.initials;
+        document.getElementById('editCharColor').value = c.color;
+        document.getElementById('editCharVisible').checked = pos.visible !== false;
+        document.getElementById('editCharAngle').value = pos.angle;
+        document.getElementById('editCharAngleLabel').textContent = `${pos.angle}°`;
+        document.getElementById('editCharNote').value = pos.note || '';
+      } else if (selected.type === 'prop') {
+        const p = scene.props.find(i => i.id === selected.id);
+        if (!p) { selected = null; return renderInspector(); }
+        propI.classList.remove('hidden');
+        badge.textContent = 'Objeto';
+        document.getElementById('editPropLabel').value = p.label;
+        document.getElementById('editPropAngle').value = p.angle || 0;
+        document.getElementById('editPropAngleLabel').textContent = `${p.angle || 0}°`;
+        const scPct = Math.round((p.scale || 1) * 100);
+        document.getElementById('editPropScale').value = scPct;
+        document.getElementById('editPropScaleLabel').textContent = `${scPct}%`;
+      } else if (selected.type === 'bs') {
+        const b = scene.backstage.find(i => i.id === selected.id);
+        if (!b) { selected = null; return renderInspector(); }
+        bsI.classList.remove('hidden');
+        badge.textContent = 'Backstage';
+        document.getElementById('editBsLabel').value = b.label;
+        document.getElementById('editBsNote').value = b.note || '';
+      }
+    }
+
+
+    // ==================== EVENTOS ====================
+    document.getElementById('projectTitleInput').addEventListener('input', (e) => {
+      state.projectTitle = e.target.value;
+      document.title = `${state.projectTitle || 'Simulador de Palco'} — Marcação Cênica`;
+      saveState();
+    });
+    document.getElementById('editSceneName').addEventListener('input', (e) => {
+      getCurrentScene().name = e.target.value || 'Sem nome';
+      saveState(); renderScenesList();
+      document.getElementById('activeSceneHeading').textContent = `${getCurrentScene().name}${getCurrentScene().duration ? ` • ${getCurrentScene().duration}` : ''}`;
+    });
+    document.getElementById('editSceneDuration').addEventListener('input', (e) => {
+      getCurrentScene().duration = e.target.value;
+      saveState(); renderScenesList();
+      document.getElementById('activeSceneHeading').textContent = `${getCurrentScene().name}${getCurrentScene().duration ? ` • ${getCurrentScene().duration}` : ''}`;
+    });
+    document.getElementById('editSceneLightPreset').addEventListener('change', (e) => {
+      pushUndo(); getCurrentScene().lightPreset = e.target.value; saveState(); renderAll();
+    });
+    document.getElementById('editSceneLightCue').addEventListener('input', (e) => {
+      getCurrentScene().lightCue = e.target.value; saveState(); renderAll();
+    });
+    document.getElementById('editSceneSoundCue').addEventListener('input', (e) => {
+      getCurrentScene().soundCue = e.target.value; saveState(); renderAll();
+    });
+    document.getElementById('sceneDescInput').addEventListener('input', (e) => {
+      getCurrentScene().description = e.target.value; saveState();
+    });
+
+
+    document.getElementById('editCharName').addEventListener('input', (e) => {
+      const c = state.characters.find(i => i.id === selected?.id);
+      if (c) { c.name = e.target.value; saveState(); renderCastList(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editCharInitials').addEventListener('input', (e) => {
+      const c = state.characters.find(i => i.id === selected?.id);
+      if (c) { c.initials = e.target.value.toUpperCase(); saveState(); renderCastList(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editCharColor').addEventListener('input', (e) => {
+      const c = state.characters.find(i => i.id === selected?.id);
+      if (c) { c.color = e.target.value; saveState(); renderCastList(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editCharVisible').addEventListener('change', (e) => {
+      if (selected?.type !== 'char') return;
+      pushUndo(); getCurrentScene().positions[selected.id].visible = e.target.checked; saveState(); renderAll();
+    });
+    document.getElementById('editCharAngle').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      getCurrentScene().positions[selected.id].angle = val;
+      document.getElementById('editCharAngleLabel').textContent = `${val}°`;
+      saveState(); renderBoard(getCurrentScene());
+    });
+    document.querySelectorAll('.quick-angle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (selected?.type !== 'char') return;
+        const val = Number(btn.dataset.angle);
+        getCurrentScene().positions[selected.id].angle = val;
+        document.getElementById('editCharAngle').value = val;
+        document.getElementById('editCharAngleLabel').textContent = `${val}°`;
+        saveState(); renderBoard(getCurrentScene());
+      });
+    });
+    document.getElementById('editCharNote').addEventListener('input', (e) => {
+      if (selected?.type === 'char') { getCurrentScene().positions[selected.id].note = e.target.value; saveState(); }
+    });
+    document.getElementById('deleteCharBtn').addEventListener('click', () => {
+      if (selected?.type !== 'char') return;
+      pushUndo(); state.characters = state.characters.filter(c => c.id !== selected.id); selected = null; saveState(); renderAll();
+    });
+
+
+    document.getElementById('editPropLabel').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.label = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editPropAngle').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { p.angle = Number(e.target.value); document.getElementById('editPropAngleLabel').textContent = `${p.angle}°`; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editPropScale').addEventListener('input', (e) => {
+      const p = getCurrentScene().props.find(i => i.id === selected?.id);
+      if (p) { const pct = Number(e.target.value); p.scale = pct / 100; document.getElementById('editPropScaleLabel').textContent = `${pct}%`; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('deletePropBtn').addEventListener('click', () => {
+      pushUndo(); const sc = getCurrentScene(); sc.props = sc.props.filter(p => p.id !== selected?.id); selected = null; saveState(); renderAll();
+    });
+
+
+    document.getElementById('editBsLabel').addEventListener('input', (e) => {
+      const b = getCurrentScene().backstage.find(i => i.id === selected?.id);
+      if (b) { b.label = e.target.value; saveState(); renderBoard(getCurrentScene()); }
+    });
+    document.getElementById('editBsNote').addEventListener('input', (e) => {
+      const b = getCurrentScene().backstage.find(i => i.id === selected?.id);
+      if (b) { b.note = e.target.value; saveState(); }
+    });
+    document.getElementById('deleteBsBtn').addEventListener('click', () => {
+      pushUndo(); const sc = getCurrentScene(); sc.backstage = sc.backstage.filter(b => b.id !== selected?.id); selected = null; saveState(); renderAll();
+    });
+
+
+    document.getElementById('addCharBtn').addEventListener('click', () => {
+      const name = document.getElementById('newCharName').value.trim();
+      if (!name) return showToast('Digite o nome do personagem.');
+      pushUndo();
+      const initials = (document.getElementById('newCharInitials').value.trim() || name.slice(0, 2)).toUpperCase();
+      const color = document.getElementById('newCharColor').value;
+      const c = { id: uid('char'), name, initials, color };
+      state.characters.push(c);
+      getCurrentScene().positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
+      document.getElementById('newCharName').value = '';
+      document.getElementById('newCharInitials').value = '';
+      saveState(); renderAll();
+      showToast(`Personagem "${name}" adicionado.`);
+    });
+
+
+    document.querySelectorAll('.add-prop-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndo();
+        const type = btn.dataset.prop;
+        const tpl = PROP_TEMPLATES[type];
+        getCurrentScene().props.push({ id: uid('prop'), type, label: tpl.label, x: 50, y: 50, angle: 0, scale: 1 });
+        saveState(); renderAll();
+      });
+    });
+
+
+    document.querySelectorAll('.add-bs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndo();
+        const type = btn.dataset.bs;
+        const tpl = BACKSTAGE_TEMPLATES[type];
+        getCurrentScene().backstage.push({ id: uid('bs'), type, label: tpl.label, x: 5, y: 35, note: '' });
+        saveState(); renderAll();
+      });
+    });
+
+
+    document.getElementById('addSceneBtn').addEventListener('click', () => {
+      pushUndo();
+      const n = state.scenes.length + 1;
+      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', description: '', positions: {}, props: [], backstage: [], paths: {} });
+      state.currentSceneIndex = state.scenes.length - 1;
+      saveState(); renderAll();
+    });
+
+
+    document.getElementById('dupSceneBtn').addEventListener('click', () => {
+      pushUndo();
+      const copy = JSON.parse(JSON.stringify(getCurrentScene()));
+      copy.id = uid('scene');
+      copy.name = `${copy.name} (Cópia)`;
+      state.scenes.push(copy);
+      state.currentSceneIndex = state.scenes.length - 1;
+      saveState(); renderAll();
+      showToast('Cena duplicada!');
+    });
+
+
+    document.getElementById('newBlankBtn').addEventListener('click', () => {
+      if (!confirm('Deseja começar um novo projeto em branco? Todas as cenas, personagens e marcações atuais serão limpos.')) return;
+      pushUndo();
+      stopPlayback();
+      setDrawMode(false);
+      selected = null;
+      state = getBlankState();
+      saveState(); renderAll();
+      showToast('Novo projeto em branco criado!');
+    });
+
+
+    document.getElementById('undoBtn').addEventListener('click', performUndo);
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault(); performUndo();
+      }
+    });
+
+
+    function setDrawMode(enabled, targetId = null) {
+      drawMode = enabled && !readOnlyMode;
+      document.getElementById('drawToolbar').classList.toggle('hidden', !drawMode);
+      theaterBoard.classList.toggle('draw-cursor', drawMode);
+      if (targetId && drawMode) {
+        activeDrawTarget = targetId;
+        renderDrawTargetOptions(getCurrentScene());
+        document.getElementById('drawTargetSelect').value = targetId;
+      }
+    }
+    document.getElementById('toggleDrawModeBtn').addEventListener('click', () => setDrawMode(!drawMode));
+    document.getElementById('exitDrawModeBtn').addEventListener('click', () => setDrawMode(false));
+    document.getElementById('drawForSelectedBtn').addEventListener('click', () => setDrawMode(true, selected?.id));
+    document.getElementById('drawForPropBtn').addEventListener('click', () => setDrawMode(true, selected?.id));
+    document.getElementById('quickDrawBackstageBtn').addEventListener('click', () => setDrawMode(true, 'backstage_route'));
+
+
+    document.getElementById('clearTargetPathBtn').addEventListener('click', () => {
+      pushUndo();
+      const targetId = document.getElementById('drawTargetSelect').value;
+      const sc = getCurrentScene();
+      if (sc.paths) delete sc.paths[targetId];
+      saveState(); renderAll();
+    });
+    document.getElementById('clearAllPathsBtn').addEventListener('click', () => {
+      pushUndo(); getCurrentScene().paths = {}; saveState(); renderAll();
+    });
+
+
+    // Animar Trajetos
+    document.getElementById('animatePathsBtn').addEventListener('click', () => {
+      const sc = getCurrentScene();
+      const entries = Object.entries(sc.paths || {}).filter(([id, p]) => {
+        if (!p.points || p.points.length < 2) return false;
+        const isChar = state.characters.some(c => c.id === id) && sc.positions[id]?.visible !== false;
+        const isProp = (sc.props || []).some(pr => pr.id === id);
+        return isChar || isProp;
+      });
+      if (!entries.length) return showToast('Desenhe o trajeto de um personagem ou objeto primeiro.');
+
+
+      showToast('Animando trajetos...');
+      const durationMs = 2400;
+      entries.forEach(([targetId, pathData]) => {
+        const isChar = state.characters.some(c => c.id === targetId);
+        const el = document.getElementById(isChar ? `token_${targetId}` : `prop_${targetId}`);
+        if (!el) return;
+
+
+        const pts = pathData.points;
+        const segLengths = [];
+        let totalLen = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const d = Math.hypot((pts[i].x - pts[i - 1].x) * 1.8, pts[i].y - pts[i - 1].y);
+          segLengths.push(d); totalLen += d;
+        }
+        if (totalLen === 0) return;
+
+
+        el.classList.remove('token-transition');
+        const facingEl = el.querySelector('.facing-indicator');
+        const start = performance.now();
+
+
+        function step(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          let dist = t * totalLen;
+          let idx = 0;
+          while (idx < segLengths.length - 1 && dist > segLengths[idx]) { dist -= segLengths[idx]; idx++; }
+          const frac = segLengths[idx] ? dist / segLengths[idx] : 0;
+          const pA = pts[idx], pB = pts[idx + 1];
+          el.style.left = `${pA.x + (pB.x - pA.x) * frac}%`;
+          el.style.top = `${pA.y + (pB.y - pA.y) * frac}%`;
+
+
+          if (facingEl && Math.hypot(pB.x - pA.x, pB.y - pA.y) > 0.1) {
+            const deg = (Math.atan2(pB.y - pA.y, (pB.x - pA.x) * 1.8) * 180 / Math.PI) + 90;
+            facingEl.style.transform = `rotate(${deg}deg)`;
+          }
+          if (t < 1) requestAnimationFrame(step);
+          else el.classList.add('token-transition');
+        }
+        requestAnimationFrame(step);
+      });
+    });
+
+
+    // Reprodução de Cenas
+    document.getElementById('playToggleBtn').addEventListener('click', () => {
+      if (isPlaying) return stopPlayback();
+      isPlaying = true;
+      document.getElementById('playIcon').classList.add('hidden');
+      document.getElementById('pauseIcon').classList.remove('hidden');
+      document.getElementById('playBtnText').textContent = 'Pausar';
+      document.getElementById('playbackBanner').classList.remove('hidden');
+
+
+      const updateBanner = () => {
+        const sc = getCurrentScene();
+        document.getElementById('playbackSceneTitle').textContent = sc.name;
+        document.getElementById('playbackSceneDesc').textContent = sc.description || '';
+      };
+      updateBanner();
+      playTimer = setInterval(() => {
+        state.currentSceneIndex = (state.currentSceneIndex + 1) % state.scenes.length;
+        renderAll(); updateBanner();
+      }, 2800);
+    });
+
+
+    // Roteiro Técnico Imprimível
+    document.getElementById('scriptBtn').addEventListener('click', () => {
+      const win = window.open('', '_blank');
+      if (!win) return showToast('Permita pop-ups para abrir o roteiro.');
+      const scenesHtml = state.scenes.map((sc, i) => {
+        const charsOnStage = state.characters
+          .filter(c => sc.positions[c.id]?.visible !== false)
+          .map(c => `<li><strong>${c.name} (${c.initials})</strong>${sc.positions[c.id]?.note ? `: ${sc.positions[c.id].note}` : ''}</li>`).join('');
+        const bsItems = (sc.backstage || [])
+          .map(b => `<li><strong>${b.label}</strong>${b.note ? `: ${b.note}` : ''}</li>`).join('');
+        return `
+          <section class="scene">
+            <div class="scene-head"><h2>${i + 1}. ${sc.name}</h2><span>${sc.duration || ''}</span></div>
+            <div class="cues">
+              <div><strong>Luz:</strong> ${LIGHT_LABELS[sc.lightPreset || 'warm']}${sc.lightCue ? ` — ${sc.lightCue}` : ''}</div>
+              <div><strong>Som:</strong> ${sc.soundCue || '—'}</div>
+            </div>
+            ${sc.description ? `<p class="desc">${sc.description}</p>` : ''}
+            <div class="cols">
+              <div><h3>Elenco em Cena</h3><ul>${charsOnStage || '<li>Nenhum personagem marcado</li>'}</ul></div>
+              <div><h3>Bastidores / Contrarregra</h3><ul>${bsItems || '<li>Sem notas de bastidores</li>'}</ul></div>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+
+      win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Roteiro — ${state.projectTitle}</title><style>body{font-family:Inter,Arial,sans-serif;color:#111827;max-width:850px;margin:24px auto;padding:0 16px;line-height:1.45}header{border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}h1{margin:0;font-size:22px}.meta{font-size:12px;color:#4b5563}.scene{border:1px solid #d1d5db;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid}.scene-head{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-bottom:8px}.scene-head h2{margin:0;font-size:16px}.cues{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3f4f6;padding:8px;border-radius:6px;font-size:13px;margin-bottom:8px}.desc{font-size:13px;margin:6px 0 10px;color:#374151}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px}h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;color:#4b5563}ul{margin:0;padding-left:18px}.print-btn{padding:8px 16px;background:#111827;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:16px}@media print{.print-btn{display:none}}</style></head><body><button class="print-btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button><header><h1>${state.projectTitle}</h1><div class="meta">${state.scenes.length} cena(s) · ${state.characters.length} personagem(ns)</div></header>${scenesHtml}</body></html>`);
+      win.document.close();
+    });
+
+
+    // Toggles, JSON e PNG
+    const toggleZones = () => { state.showZones = !state.showZones; saveState(); renderAll(); };
+    const toggleGrid = () => { state.showGrid = !state.showGrid; saveState(); renderAll(); };
+    const togglePaths = () => { state.showPaths = !state.showPaths; saveState(); renderAll(); };
+    document.getElementById('toggleZonesBtn').addEventListener('click', toggleZones);
+    document.getElementById('toggleGridBtn').addEventListener('click', toggleGrid);
+    document.getElementById('togglePathsBtn').addEventListener('click', togglePaths);
+    document.getElementById('toggleZonesBtnMobile').addEventListener('click', toggleZones);
+    document.getElementById('toggleGridBtnMobile').addEventListener('click', toggleGrid);
+    document.getElementById('togglePathsBtnMobile').addEventListener('click', togglePaths);
+
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(state.projectTitle || 'simulador-palco').replace(/\s+/g, '-').toLowerCase()}.json`;
+      a.click();
+      showToast('Backup salvo (JSON).');
+    });
+
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          pushUndo(); stopPlayback(); setDrawMode(false); selected = null;
+          state = normalizeState(JSON.parse(reader.result));
+          saveState(); renderAll();
+          showToast('Projeto carregado!');
+        } catch { showToast('Arquivo JSON inválido.'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+
+    document.getElementById('exportImgBtn').addEventListener('click', () => {
+      const sc = getCurrentScene();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1440; canvas.height = 880;
+      const ctx = canvas.getContext('2d');
+      const headerH = 80, boardH = canvas.height - headerH;
+
+
+      ctx.fillStyle = '#0b0e14'; ctx.fillRect(0, 0, canvas.width, headerH);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText(`${state.projectTitle} — ${sc.name}`, 32, 36);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '15px Inter, sans-serif';
+      ctx.fillText([`Luz: ${LIGHT_LABELS[sc.lightPreset || 'warm']}`, sc.lightCue ? `LX: ${sc.lightCue}` : '', sc.soundCue ? `Som: ${sc.soundCue}` : '', sc.duration || ''].filter(Boolean).join('  |  '), 32, 62);
+
+
+      ctx.save(); ctx.translate(0, headerH);
+      ctx.fillStyle = '#111622'; ctx.fillRect(0, 0, canvas.width, boardH);
+
+
+      const sx = canvas.width * 0.09, sy = boardH * 0.15, sw = canvas.width * 0.82, sh = boardH * 0.83;
+      ctx.fillStyle = sc.lightPreset === 'blackout' ? '#090c14' : '#242126';
+      ctx.fillRect(sx, sy, sw, sh);
+
+
+      if (state.showZones) {
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+        for (let i = 1; i < 3; i++) {
+          ctx.beginPath(); ctx.moveTo(sx + (sw / 3) * i, sy); ctx.lineTo(sx + (sw / 3) * i, sy + sh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, sy + (sh / 3) * i); ctx.lineTo(sx + sw, sy + (sh / 3) * i); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = 'rgba(245,158,11,0.6)'; ctx.lineWidth = 3; ctx.strokeRect(sx, sy, sw, sh);
+
+
+      (sc.backstage || []).forEach(b => {
+        const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
+        const bx = (b.x / 100) * canvas.width, by = (b.y / 100) * boardH;
+        ctx.fillStyle = tpl.color; ctx.fillRect(bx - 52, by - 14, 104, 28);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, bx, by);
+      });
+
+
+      (sc.props || []).forEach(p => {
+        const tpl = PROP_TEMPLATES[p.type] || PROP_TEMPLATES.mesa;
+        const px = (p.x / 100) * canvas.width, py = (p.y / 100) * boardH, scF = (p.scale || 1) * 1.4;
+        ctx.save(); ctx.translate(px, py); ctx.rotate(((p.angle || 0) * Math.PI) / 180);
+        if (tpl.isSpot) {
+          const r = (tpl.w * scF) / 2;
+          const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
+          grad.addColorStop(0, 'rgba(251,191,36,0.45)'); grad.addColorStop(1, 'rgba(251,191,36,0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = tpl.color; ctx.fillRect((-tpl.w * scF) / 2, (-tpl.h * scF) / 2, tpl.w * scF, tpl.h * scF);
+          ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.strokeRect((-tpl.w * scF) / 2, (-tpl.h * scF) / 2, tpl.w * scF, tpl.h * scF);
+        }
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.label, 0, 0); ctx.restore();
+      });
+
+
+      if (state.showPaths) {
+        Object.entries(sc.paths || {}).forEach(([tid, p]) => {
+          if (!p.points || p.points.length < 2) return;
+          if (sc.positions[tid] && sc.positions[tid].visible === false) return;
+          ctx.beginPath(); ctx.strokeStyle = p.color || '#10b981'; ctx.lineWidth = 4;
+          ctx.setLineDash(p.style === 'dashed' ? [12, 8] : p.style === 'dotted' ? [4, 8] : []);
+          p.points.forEach((pt, idx) => {
+            const px = (pt.x / 100) * canvas.width, py = (pt.y / 100) * boardH;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke(); ctx.setLineDash([]);
+        });
+      }
+
+
+      state.characters.forEach(c => {
+        const pos = sc.positions[c.id];
+        if (!pos || pos.visible === false) return;
+        const cx = (pos.x / 100) * canvas.width, cy = (pos.y / 100) * boardH;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(((pos.angle || 0) * Math.PI) / 180);
+        ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-8, -22); ctx.lineTo(8, -22); ctx.closePath();
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+
+
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.initials, cx, cy);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillText(c.name, cx, cy + 36);
+      });
+
+
+      ctx.restore();
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `${(state.projectTitle || 'palco').replace(/\s+/g, '-').toLowerCase()}-${sc.name.replace(/\s+/g, '-').toLowerCase()}.png`;
+      a.click();
+      showToast('Imagem PNG exportada!');
+    });
+
+
+    renderAll();
+    initFromUrl();
+  </script>
+</body>
+</html>
