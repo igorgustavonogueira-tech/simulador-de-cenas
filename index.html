@@ -75,9 +75,8 @@
     #theaterBoard.audience-view #audiencePreview { display: flex; }
     .path-point { cursor: grab; }
     .path-point:active { cursor: grabbing; }
-    .stage-name { opacity: 0; transition: opacity .15s ease; }
-    .stage-item:hover .stage-name,
-    .stage-item.selected .stage-name { opacity: 1; }
+    .stage-name { opacity: 1; transition: opacity .15s ease; }
+    .stage-names-hidden .stage-name { display: none; }
 
     .light-warm {
       background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(251, 191, 36, 0.20) 0%, rgba(15, 23, 42, 0.05) 70%);
@@ -182,6 +181,7 @@
         <button id="toggleGridBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Grade</button>
         <button id="togglePathsBtn" class="px-2 py-1 rounded-md text-xs font-medium bg-slate-700 text-white transition">Trajetos</button>
         <button id="toggleGhostBtn" class="px-2 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition" title="Mostrar posições da cena anterior">Fantasma</button>
+        <button id="toggleNamesBtn" class="px-2 py-1 rounded-md text-xs font-medium transition" title="Ocultar nomes">Nomes</button>
       </div>
 
       <button id="scriptBtn" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Roteiro Técnico para imprimir/PDF">
@@ -193,8 +193,9 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </button>
 
-      <button id="exportImgBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Exportar imagem (PNG)">
+      <button id="exportImgBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Baixar imagem da cena atual (PNG)" aria-label="Baixar imagem da cena atual (PNG)">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="hidden sm:inline">Baixar PNG</span>
       </button>
 
       <button id="exportJsonBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition" title="Salvar backup (JSON)">
@@ -478,6 +479,7 @@
           <button id="toggleGridBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">Grade</button>
           <button id="togglePathsBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-emerald-300 border border-slate-700">Trajetos</button>
           <button id="toggleGhostBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">Fantasma</button>
+          <button id="toggleNamesBtnMobile" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700" title="Ocultar nomes">Nomes</button>
         </div>
       </div>
     </main>
@@ -561,20 +563,19 @@
           <input id="editPropScale" type="range" min="50" max="200" step="5" value="100" class="w-full accent-amber-400" />
         </div>
 
+        <div id="propColorControl">
+          <label class="block text-[11px] text-slate-400 mb-1">Cor do Objeto</label>
+          <input id="editPropCustomColor" type="color" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
+        </div>
+
         <!-- Controles extras para Objetos Personalizados e Paredes -->
         <div id="propCustomControls" class="hidden flex flex-col gap-2.5 pt-2 border-t border-slate-800">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Cor</label>
-              <input id="editPropCustomColor" type="color" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer p-0.5" />
-            </div>
-            <div id="editPropShapeWrap">
-              <label class="block text-[11px] text-slate-400 mb-1">Forma</label>
-              <select id="editPropCustomShape" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 px-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
-                <option value="rect">Retângulo</option>
-                <option value="circle">Círculo</option>
-              </select>
-            </div>
+          <div id="editPropShapeWrap">
+            <label class="block text-[11px] text-slate-400 mb-1">Forma</label>
+            <select id="editPropCustomShape" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 px-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+              <option value="rect">Retângulo</option>
+              <option value="circle">Círculo</option>
+            </select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -798,10 +799,10 @@
         showGrid: true,
         showPaths: true,
         showGhost: false,
+        showNames: true,
         audienceDesign: null,
         audienceDesignType: '',
         currentSceneIndex: 0,
-        characters: [],
         scenes: [
           {
             id: uid('scene'),
@@ -813,6 +814,7 @@
             curtainAction: 'open',
             curtainCue: '',
             description: '',
+            characters: [],
             positions: {},
             props: [],
             spikes: [],
@@ -835,13 +837,10 @@
         showGrid: true,
         showPaths: true,
         showGhost: false,
+        showNames: true,
         audienceDesign: null,
         audienceDesignType: '',
         currentSceneIndex: 0,
-        characters: [
-          { id: c1, name: 'Ana', initials: 'AN', color: '#f59e0b' },
-          { id: c2, name: 'Lucas', initials: 'LU', color: '#38bdf8' }
-        ],
         scenes: [
           {
             id: uid('scene'),
@@ -853,6 +852,10 @@
             curtainAction: 'open',
             curtainCue: '',
             description: 'Ana entra pela coxia esquerda com trajeto marcado até o centro.',
+            characters: [
+              { id: c1, name: 'Ana', initials: 'AN', color: '#f59e0b' },
+              { id: c2, name: 'Lucas', initials: 'LU', color: '#38bdf8' }
+            ],
             positions: {
               [c1]: { x: 16, y: 58, angle: 90, visible: true, note: 'Entra devagar pela coxia esquerda.' },
               [c2]: { x: 64, y: 46, angle: 235, visible: true, note: 'Aguarda perto da mesa.' }
@@ -883,9 +886,10 @@
       if (typeof s.showGrid !== 'boolean') s.showGrid = true;
       if (typeof s.showPaths !== 'boolean') s.showPaths = true;
       if (typeof s.showGhost !== 'boolean') s.showGhost = false;
+      if (typeof s.showNames !== 'boolean') s.showNames = true;
       if (typeof s.audienceDesign !== 'string') s.audienceDesign = null;
       if (typeof s.audienceDesignType !== 'string') s.audienceDesignType = '';
-      if (!Array.isArray(s.characters)) s.characters = [];
+      const legacyCharacters = Array.isArray(s.characters) ? s.characters : [];
       if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = getBlankState().scenes;
       s.scenes.forEach((sc, i) => {
         if (!sc.id) sc.id = uid('scene');
@@ -896,30 +900,31 @@
         if (sc.soundCue == null) sc.soundCue = '';
         if (sc.curtainAction !== 'closed') sc.curtainAction = 'open';
         if (sc.curtainCue == null) sc.curtainCue = '';
+        if (!Array.isArray(sc.characters)) sc.characters = legacyCharacters.map(c => ({ ...c }));
         if (!sc.positions || typeof sc.positions !== 'object' || Array.isArray(sc.positions)) sc.positions = {};
         if (!Array.isArray(sc.props)) sc.props = [];
         if (!Array.isArray(sc.spikes)) sc.spikes = [];
         if (!Array.isArray(sc.backstage)) sc.backstage = [];
         if (!sc.paths || typeof sc.paths !== 'object' || Array.isArray(sc.paths)) sc.paths = {};
         sc.props.forEach(p => { if (!p.scale) p.scale = 1; });
+        sc.characters.forEach(c => {
+          if (!c.id) c.id = uid('char');
+          if (!c.name) c.name = 'Personagem';
+          if (!c.initials) c.initials = c.name.slice(0, 2).toUpperCase();
+          if (!c.color) c.color = '#f59e0b';
+          const pos = sc.positions[c.id] || {};
+          if (typeof pos.x !== 'number') pos.x = 50;
+          if (typeof pos.y !== 'number') pos.y = 50;
+          if (typeof pos.angle !== 'number') pos.angle = 180;
+          if (typeof pos.visible !== 'boolean') pos.visible = true;
+          if (typeof pos.note !== 'string') pos.note = '';
+          sc.positions[c.id] = pos;
+        });
         Object.values(sc.positions).forEach(pos => {
           if (typeof pos.visible !== 'boolean') pos.visible = true;
         });
       });
-      s.scenes.forEach(sc => {
-        s.characters.forEach(c => {
-          if (!c.id || !sc.positions[c.id]) {
-            if (c.id) sc.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
-          } else {
-            const pos = sc.positions[c.id];
-            if (typeof pos.x !== 'number') pos.x = 50;
-            if (typeof pos.y !== 'number') pos.y = 50;
-            if (typeof pos.angle !== 'number') pos.angle = 180;
-            if (typeof pos.visible !== 'boolean') pos.visible = true;
-            if (typeof pos.note !== 'string') pos.note = '';
-          }
-        });
-      });
+      delete s.characters;
       if (typeof s.currentSceneIndex !== 'number' || s.currentSceneIndex >= s.scenes.length || s.currentSceneIndex < 0) {
         s.currentSceneIndex = 0;
       }
@@ -1463,6 +1468,15 @@
       document.getElementById('toggleGhostBtn').classList.toggle('text-white', state.showGhost);
       document.getElementById('toggleGhostBtnMobile').classList.toggle('border-purple-400', state.showGhost);
       document.getElementById('toggleGhostBtnMobile').classList.toggle('text-purple-200', state.showGhost);
+      document.body.classList.toggle('stage-names-hidden', !state.showNames);
+      document.getElementById('toggleNamesBtn').classList.toggle('bg-indigo-600/80', state.showNames);
+      document.getElementById('toggleNamesBtn').classList.toggle('text-white', state.showNames);
+      document.getElementById('toggleNamesBtn').classList.toggle('text-slate-300', !state.showNames);
+      document.getElementById('toggleNamesBtn').title = state.showNames ? 'Ocultar nomes' : 'Mostrar nomes';
+      document.getElementById('toggleNamesBtnMobile').classList.toggle('bg-indigo-600/80', state.showNames);
+      document.getElementById('toggleNamesBtnMobile').classList.toggle('text-white', state.showNames);
+      document.getElementById('toggleNamesBtnMobile').classList.toggle('text-slate-200', !state.showNames);
+      document.getElementById('toggleNamesBtnMobile').title = state.showNames ? 'Ocultar nomes' : 'Mostrar nomes';
 
       document.getElementById('lightingOverlay').className = `pointer-events-none absolute inset-0 lighting-transition light-${scene.lightPreset || 'warm'}`;
       document.getElementById('activeSceneHeading').textContent = `${scene.name}${scene.duration ? ` • ${scene.duration}` : ''}`;
@@ -1553,7 +1567,7 @@
         layer.appendChild(el);
       });
 
-      state.characters.forEach(c => {
+      (prevScene.characters || []).forEach(c => {
         const pos = prevScene.positions && prevScene.positions[c.id];
         if (!pos || pos.visible === false) return;
         const el = document.createElement('div');
@@ -1590,6 +1604,7 @@
 
         item.addEventListener('click', (e) => {
           if (e.target.closest('button')) return;
+          selected = null;
           state.currentSceneIndex = idx;
           saveState({ fromRemote: true });
           renderAll();
@@ -1619,6 +1634,7 @@
           e.stopPropagation();
           pushUndo();
           state.scenes.splice(idx, 1);
+          selected = null;
           if (state.currentSceneIndex >= state.scenes.length) state.currentSceneIndex = state.scenes.length - 1;
           saveState(); renderAll();
         });
@@ -1631,11 +1647,11 @@
       const list = document.getElementById('charList');
       const scene = getCurrentScene();
       list.innerHTML = '';
-      if (!state.characters.length) {
+      if (!scene.characters.length) {
         list.innerHTML = '<p class="text-[11px] text-slate-500 italic py-1">Nenhum personagem adicionado.</p>';
         return;
       }
-      state.characters.forEach((c) => {
+      scene.characters.forEach((c) => {
         if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
         const vis = scene.positions[c.id].visible !== false;
         const row = document.createElement('div');
@@ -1748,7 +1764,7 @@
         propsLayer.appendChild(el);
       });
 
-      state.characters.forEach((c) => {
+      scene.characters.forEach((c) => {
         if (!['all', 'cast', 'camera-sound'].includes(currentTeamView)) return;
         if (!scene.positions[c.id]) scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
         const pos = scene.positions[c.id];
@@ -1903,7 +1919,7 @@
       const sel = document.getElementById('drawTargetSelect');
       const prev = sel.value || activeDrawTarget;
       sel.innerHTML = '';
-      state.characters.forEach((c) => {
+      scene.characters.forEach((c) => {
         const opt = document.createElement('option');
         opt.value = c.id; opt.textContent = `👤 ${c.name}`;
         sel.appendChild(opt);
@@ -1922,7 +1938,7 @@
     }
 
     function getTargetColor(targetId) {
-      const ch = state.characters.find(c => c.id === targetId);
+      const ch = getCurrentScene().characters.find(c => c.id === targetId);
       if (ch) return ch.color;
       if (targetId === 'backstage_route') return '#22d3ee';
       return '#10b981';
@@ -2039,7 +2055,7 @@
       if (!selected) { empty.classList.remove('hidden'); badge.textContent = 'Nenhum'; return; }
 
       if (selected.type === 'char') {
-        const c = state.characters.find(i => i.id === selected.id);
+        const c = scene.characters.find(i => i.id === selected.id);
         if (!c) { selected = null; return renderInspector(); }
         const pos = scene.positions[c.id] || { angle: 180, visible: true, note: '' };
         charI.classList.remove('hidden');
@@ -2063,13 +2079,14 @@
         const scPct = Math.round((p.scale || 1) * 100);
         document.getElementById('editPropScale').value = scPct;
         document.getElementById('editPropScaleLabel').textContent = `${scPct}%`;
+        document.getElementById('propColorControl').classList.toggle('hidden', Boolean(tpl.isSpot));
+        if (!tpl.isSpot) document.getElementById('editPropCustomColor').value = p.customColor || tpl.color;
 
         // Controles extras (personalizado / parede)
         const customBox = document.getElementById('propCustomControls');
         const showCustom = p.type === 'custom' || p.type === 'parede';
         customBox.classList.toggle('hidden', !showCustom);
         if (showCustom) {
-          document.getElementById('editPropCustomColor').value = p.customColor || tpl.color;
           document.getElementById('editPropShapeWrap').classList.toggle('hidden', p.type === 'parede');
           document.getElementById('editPropCustomShape').value = p.shape || 'rect';
           const cw = p.customW || tpl.w;
@@ -2151,15 +2168,15 @@
     });
 
     document.getElementById('editCharName').addEventListener('input', (e) => {
-      const c = state.characters.find(i => i.id === selected?.id);
+      const c = getCurrentScene().characters.find(i => i.id === selected?.id);
       if (c) { c.name = e.target.value; saveState(); renderCastList(); renderBoard(getCurrentScene()); }
     });
     document.getElementById('editCharInitials').addEventListener('input', (e) => {
-      const c = state.characters.find(i => i.id === selected?.id);
+      const c = getCurrentScene().characters.find(i => i.id === selected?.id);
       if (c) { c.initials = e.target.value.toUpperCase(); saveState(); renderCastList(); renderBoard(getCurrentScene()); }
     });
     document.getElementById('editCharColor').addEventListener('input', (e) => {
-      const c = state.characters.find(i => i.id === selected?.id);
+      const c = getCurrentScene().characters.find(i => i.id === selected?.id);
       if (c) { c.color = e.target.value; saveState(); renderCastList(); renderBoard(getCurrentScene()); }
     });
     document.getElementById('editCharVisible').addEventListener('change', (e) => {
@@ -2187,7 +2204,12 @@
     });
     document.getElementById('deleteCharBtn').addEventListener('click', () => {
       if (selected?.type !== 'char') return;
-      pushUndo(); state.characters = state.characters.filter(c => c.id !== selected.id); selected = null; saveState(); renderAll();
+      pushUndo();
+      const scene = getCurrentScene();
+      scene.characters = scene.characters.filter(c => c.id !== selected.id);
+      delete scene.positions[selected.id];
+      delete scene.paths[selected.id];
+      selected = null; saveState(); renderAll();
     });
 
     document.getElementById('editPropLabel').addEventListener('input', (e) => {
@@ -2288,10 +2310,9 @@
       const initials = (document.getElementById('newCharInitials').value.trim() || name.slice(0, 2)).toUpperCase();
       const color = document.getElementById('newCharColor').value;
       const c = { id: uid('char'), name, initials, color };
-      state.characters.push(c);
-      state.scenes.forEach(scene => {
-        scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
-      });
+      const scene = getCurrentScene();
+      scene.characters.push(c);
+      scene.positions[c.id] = { x: 50, y: 50, angle: 180, visible: true, note: '' };
       document.getElementById('newCharName').value = '';
       document.getElementById('newCharInitials').value = '';
       saveState(); renderAll();
@@ -2324,8 +2345,10 @@
     document.getElementById('addSceneBtn').addEventListener('click', () => {
       pushUndo();
       const n = state.scenes.length + 1;
-      const positions = Object.fromEntries(state.characters.map(c => [c.id, { x: 50, y: 50, angle: 180, visible: true, note: '' }]));
-      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', curtainAction: 'open', curtainCue: '', description: '', positions, props: [], spikes: [], backstage: [], paths: {} });
+      const characters = JSON.parse(JSON.stringify(getCurrentScene().characters));
+      const positions = Object.fromEntries(characters.map(c => [c.id, { x: 50, y: 50, angle: 180, visible: true, note: '' }]));
+      state.scenes.push({ id: uid('scene'), name: `Cena ${n}`, duration: '', lightPreset: 'warm', lightCue: '', soundCue: '', curtainAction: 'open', curtainCue: '', description: '', characters, positions, props: [], spikes: [], backstage: [], paths: {} });
+      selected = null;
       state.currentSceneIndex = state.scenes.length - 1;
       saveState(); renderAll();
     });
@@ -2336,6 +2359,7 @@
       copy.id = uid('scene');
       copy.name = `${copy.name} (Cópia)`;
       state.scenes.push(copy);
+      selected = null;
       state.currentSceneIndex = state.scenes.length - 1;
       saveState(); renderAll();
       showToast('Cena duplicada!');
@@ -2440,7 +2464,7 @@
       const sc = getCurrentScene();
       const entries = Object.entries(sc.paths || {}).filter(([id, p]) => {
         if (!p.points || p.points.length < 2) return false;
-        const isChar = state.characters.some(c => c.id === id) && sc.positions[id]?.visible !== false;
+        const isChar = sc.characters.some(c => c.id === id) && sc.positions[id]?.visible !== false;
         const isProp = (sc.props || []).some(pr => pr.id === id);
         return isChar || isProp;
       });
@@ -2449,7 +2473,7 @@
       showToast('Animando trajetos...');
       const durationMs = 2400;
       entries.forEach(([targetId, pathData]) => {
-        const isChar = state.characters.some(c => c.id === targetId);
+        const isChar = sc.characters.some(c => c.id === targetId);
         const el = document.getElementById(isChar ? `token_${targetId}` : `prop_${targetId}`);
         if (!el) return;
 
@@ -2513,7 +2537,7 @@
       const win = window.open('', '_blank');
       if (!win) return showToast('Permita pop-ups para abrir o roteiro.');
       const scenesHtml = state.scenes.map((sc, i) => {
-        const charsOnStage = state.characters
+        const charsOnStage = sc.characters
           .filter(c => sc.positions[c.id]?.visible !== false)
           .map(c => `<li><strong>${c.name} (${c.initials})</strong>${sc.positions[c.id]?.note ? `: ${sc.positions[c.id].note}` : ''}</li>`).join('');
         const bsItems = (sc.backstage || [])
@@ -2534,7 +2558,8 @@
         `;
       }).join('');
 
-      win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Roteiro — ${state.projectTitle}</title><style>body{font-family:Inter,Arial,sans-serif;color:#111827;max-width:850px;margin:24px auto;padding:0 16px;line-height:1.45}header{border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}h1{margin:0;font-size:22px}.meta{font-size:12px;color:#4b5563}.scene{border:1px solid #d1d5db;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid}.scene-head{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-bottom:8px}.scene-head h2{margin:0;font-size:16px}.cues{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3f4f6;padding:8px;border-radius:6px;font-size:13px;margin-bottom:8px}.desc{font-size:13px;margin:6px 0 10px;color:#374151}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px}h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;color:#4b5563}ul{margin:0;padding-left:18px}.print-btn{padding:8px 16px;background:#111827;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:16px}@media print{.print-btn{display:none}}</style></head><body><button class="print-btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button><header><h1>${state.projectTitle}</h1><div class="meta">${state.scenes.length} cena(s) · ${state.characters.length} personagem(ns)</div></header>${scenesHtml}</body></html>`);
+      const totalCharacters = new Set(state.scenes.flatMap(sc => sc.characters.map(c => c.id))).size;
+      win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Roteiro — ${state.projectTitle}</title><style>body{font-family:Inter,Arial,sans-serif;color:#111827;max-width:850px;margin:24px auto;padding:0 16px;line-height:1.45}header{border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}h1{margin:0;font-size:22px}.meta{font-size:12px;color:#4b5563}.scene{border:1px solid #d1d5db;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid}.scene-head{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:6px;margin-bottom:8px}.scene-head h2{margin:0;font-size:16px}.cues{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f3f4f6;padding:8px;border-radius:6px;font-size:13px;margin-bottom:8px}.desc{font-size:13px;margin:6px 0 10px;color:#374151}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px}h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;color:#4b5563}ul{margin:0;padding-left:18px}.print-btn{padding:8px 16px;background:#111827;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:16px}@media print{.print-btn{display:none}}</style></head><body><button class="print-btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button><header><h1>${state.projectTitle}</h1><div class="meta">${state.scenes.length} cena(s) · ${totalCharacters} personagem(ns)</div></header>${scenesHtml}</body></html>`);
       win.document.close();
     });
 
@@ -2543,14 +2568,17 @@
     const toggleGrid = () => { state.showGrid = !state.showGrid; saveState(); renderAll(); };
     const togglePaths = () => { state.showPaths = !state.showPaths; saveState(); renderAll(); };
     const toggleGhost = () => { state.showGhost = !state.showGhost; saveState(); renderAll(); };
+    const toggleNames = () => { state.showNames = !state.showNames; saveState(); renderAll(); };
     document.getElementById('toggleZonesBtn').addEventListener('click', toggleZones);
     document.getElementById('toggleGridBtn').addEventListener('click', toggleGrid);
     document.getElementById('togglePathsBtn').addEventListener('click', togglePaths);
     document.getElementById('toggleGhostBtn').addEventListener('click', toggleGhost);
+    document.getElementById('toggleNamesBtn').addEventListener('click', toggleNames);
     document.getElementById('toggleZonesBtnMobile').addEventListener('click', toggleZones);
     document.getElementById('toggleGridBtnMobile').addEventListener('click', toggleGrid);
     document.getElementById('togglePathsBtnMobile').addEventListener('click', togglePaths);
     document.getElementById('toggleGhostBtnMobile').addEventListener('click', toggleGhost);
+    document.getElementById('toggleNamesBtnMobile').addEventListener('click', toggleNames);
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2596,6 +2624,17 @@
       const sx = canvas.width * 0.09, sy = boardH * 0.15, sw = canvas.width * 0.82, sh = boardH * 0.83;
       ctx.fillStyle = sc.lightPreset === 'blackout' ? '#090c14' : '#242126';
       ctx.fillRect(sx, sy, sw, sh);
+      const drawLabel = (text, x, y) => {
+        if (!state.showNames || !text) return;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const labelWidth = ctx.measureText(text).width + 8;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
+        ctx.fillRect(x - labelWidth / 2, y - 2, labelWidth, 18);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(text, x, y);
+      };
 
       if (state.showZones) {
         ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
@@ -2613,18 +2652,14 @@
         ctx.lineWidth = 5;
         ctx.beginPath(); ctx.moveTo(spx - 10, spy - 10); ctx.lineTo(spx + 10, spy + 10); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(spx + 10, spy - 10); ctx.lineTo(spx - 10, spy + 10); ctx.stroke();
-        if (sp.label) {
-          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-          ctx.fillText(sp.label, spx, spy + 14);
-        }
+        drawLabel(sp.label, spx, spy + 14);
       });
 
       (sc.backstage || []).forEach(b => {
         const tpl = BACKSTAGE_TEMPLATES[b.type] || BACKSTAGE_TEMPLATES.contrarregra;
         const bx = (b.x / 100) * canvas.width, by = (b.y / 100) * boardH;
         ctx.fillStyle = tpl.color; ctx.fillRect(bx - 52, by - 14, 104, 28);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(b.label, bx, by);
+        drawLabel(b.label, bx, by + 17);
       });
 
       (sc.props || []).forEach(p => {
@@ -2649,6 +2684,7 @@
           ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
         }
         ctx.restore();
+        drawLabel(p.label, px, py + ph / 2 + 5);
       });
 
       if (state.showPaths) {
@@ -2665,7 +2701,7 @@
         });
       }
 
-      state.characters.forEach(c => {
+      sc.characters.forEach(c => {
         const pos = sc.positions[c.id];
         if (!pos || pos.visible === false) return;
         const cx = (pos.x / 100) * canvas.width, cy = (pos.y / 100) * boardH;
@@ -2677,6 +2713,7 @@
         ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.initials, cx, cy);
+        drawLabel(c.name, cx, cy + 28);
       });
 
       ctx.restore();
